@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Danh sách Gmail quản trị. PHẢI giống ADMIN_EMAILS trong index.html. Viết chữ thường.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'khanhnguyen1511209@gmail.com',
+          'tinhnhuw3007@gmail.com'
+        ];
+    }
+
+    // Kiểm tra dữ liệu một điểm nguy hiểm
+    function validPoint(d) {
+      return d.keys().hasAll(['loai', 'nenLam', 'lat', 'lng', 'ngay'])
+        && d.keys().hasOnly(['loai', 'viTri', 'nenLam', 'lat', 'lng', 'ngay', 'anh', 'linkGoogle', 'streetView', 'updatedAt'])
+        && d.loai is string && d.loai.size() > 0 && d.loai.size() <= 120
+        && d.nenLam is string && d.nenLam.size() > 0 && d.nenLam.size() <= 2000
+        && d.lat is number && d.lat >= -90 && d.lat <= 90
+        && d.lng is number && d.lng >= -180 && d.lng <= 180
+        && d.ngay is string && d.ngay.size() <= 30
+        && (!('viTri' in d) || (d.viTri is string && d.viTri.size() <= 250))
+        && (!('anh' in d) || (d.anh is string && d.anh.size() <= 400000))
+        && (!('linkGoogle' in d) || (d.linkGoogle is string && d.linkGoogle.size() <= 500))
+        && (!('streetView' in d) || d.streetView is bool);
+    }
+
+    match /diem/{pointId} {
+      allow read: if true;
+      allow create: if isAdmin() && validPoint(request.resource.data);
+      // Tọa độ bị khóa: sửa thông tin được, đổi vị trí thì không
+      allow update: if isAdmin() && validPoint(request.resource.data)
+        && request.resource.data.lat == resource.data.lat
+        && request.resource.data.lng == resource.data.lng;
+      allow delete: if isAdmin();
+    }
+  }
+}
