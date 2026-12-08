@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>Bản đồ an toàn đường đến trường - Trà Bồng</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+  html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  [hidden] { display: none !important; }
+  header { padding: 10px 14px; background: #14532d; color: #fff; }
+  header h1 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+  header p { margin: 2px 0 0; font-size: .8rem; opacity: .85; }
+  header .status { font-size: .75rem; opacity: .9; }
+  header .status.error { color: #fecaca; opacity: 1; }
+  #map { flex: 1; min-height: 0; }
+  #map.placing, #map.placing .leaflet-grab, #map.placing .leaflet-interactive { cursor: crosshair !important; }
+  .note { padding: 6px 14px; font-size: .75rem; background: #fef3c7; color: #78350f; }
+
+  /* Nút trên bản đồ: bên TRÁI = tính năng, bên PHẢI = công cụ */
+  .map-btn { display: block; background: #fff; border: 2px solid rgba(0,0,0,.25); border-radius: 4px; padding: 6px 10px; font-size: .85rem; cursor: pointer; }
+  .map-btn:hover { background: #f3f4f6; }
+  .tools-box { background: #fff; border: 2px solid rgba(0,0,0,.25); border-radius: 4px; padding: 6px 8px; font-size: .85rem; min-width: 150px; max-width: 200px; display: flex; flex-direction: column; gap: 6px; }
+  .tools-box .who { font-size: .75rem; color: #4b5563; overflow-wrap: anywhere; }
+  .admin-tools { display: flex; flex-direction: column; gap: 6px; }
+  .btn { padding: 5px 10px; font: inherit; font-size: .82rem; border: 1px solid #9ca3af; background: #fff; border-radius: 4px; cursor: pointer; }
+  .btn:hover { background: #f3f4f6; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn.primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+  .btn.danger { color: #991b1b; border-color: #991b1b; display: inline-flex; align-items: center; gap: 4px; }
+  .btn.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .map-btn:focus-visible, .btn:focus-visible, .icon-btn:focus-visible, .gmap-link:focus-visible {
+    outline: 3px solid #1d4ed8; outline-offset: 2px;
+  }
+
+  #toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 3000; max-width: min(92vw, 460px);
+    padding: 10px 16px; border-radius: 6px; font-size: .9rem; line-height: 1.4; color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+  #toast.info { background: #1f2937; }
+  #toast.err { background: #b91c1c; }
+
+  .coord { font-size: .85rem; line-height: 1.4; }
+  .coord button { margin-top: 6px; }
+
+  .pin { background: none; border: 0; }
+  .pin svg { display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+
+  .panel { font-size: .85rem; line-height: 1.45; min-width: 240px; }
+  .panel h2 { margin: 0 0 8px; font-size: 1rem; color: #991b1b; display: flex; align-items: flex-start; gap: 4px; }
+  .panel dl { margin: 0; }
+  .panel dt { font-weight: 600; margin-top: 8px; display: flex; align-items: center; gap: 2px; }
+  .panel dd { margin: 0; word-break: break-word; white-space: pre-wrap; }
+  .panel dd.empty { color: #6b7280; font-style: italic; }
+  .panel img { max-width: 100%; max-height: 200px; border-radius: 4px; display: block; }
+  .panel .lock { font-weight: 400; color: #6b7280; font-size: .75rem; }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; background: transparent; color: #374151; border-radius: 4px; cursor: pointer; }
+  .icon-btn:hover { background: #e5e7eb; }
+  .editor { display: flex; flex-wrap: wrap; gap: 6px; }
+  .editor input, .editor textarea { flex: 1 1 100%; box-sizing: border-box; font: inherit; padding: 5px 6px; border: 1px solid #9ca3af; border-radius: 4px; }
+  .gmap-link { display: inline-block; margin-top: 10px; padding: 6px 10px; background: #1d4ed8; color: #fff !important; border-radius: 4px; text-decoration: none; font-weight: 600; }
+  .panel .admin-row { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+
+  dialog { border: 1px solid #9ca3af; border-radius: 8px; padding: 16px; max-width: min(92vw, 460px); font-size: .9rem; }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  dialog h3 { margin: 0 0 8px; font-size: 1rem; }
+  dialog input[type=text] { width: 100%; box-sizing: border-box; font: inherit; padding: 6px 8px; border: 1px solid #9ca3af; border-radius: 4px; }
+  dialog .hint { color: #4b5563; font-size: .8rem; margin: 6px 0; }
+  dialog .err { color: #b91c1c; font-size: .85rem; min-height: 1.2em; margin: 4px 0; }
+  dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bản đồ an toàn đường đến trường - Trà Bồng</h1>
+  <p>Bản thử nghiệm. Dữ liệu chưa được xác minh.</p>
+  <p id="connectionStatus" class="status">Đang kết nối...</p>
+</header>
+<div id="map" role="application" aria-label="Bản đồ khu vực Trà Bồng"></div>
+<div class="note">Thông tin chỉ mang tính tham khảo, không thay thế cảnh báo chính thức của địa phương. Hãy ưu tiên hướng dẫn của cơ quan chức năng.</div>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="photoInput" accept="image/*" hidden>
+
+<dialog id="coordDlg" aria-labelledby="coordTitle">
+  <h3 id="coordTitle">Thêm gim bằng tọa độ</h3>
+  <label for="coordInput">Dán tọa độ copy từ Google Maps:</label>
+  <input type="text" id="coordInput" autocomplete="off">
+  <p class="hint">Ví dụ: 15.272750, 108.431111 hoặc 15°16'21.9"N 108°25'52.0"E</p>
+  <p class="err" id="coordErr" role="alert"></p>
+  <div class="row">
+    <button type="button" class="btn" id="coordCancel">Hủy</button>
+    <button type="button" class="btn primary" id="coordOk">Tạo gim</button>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+'use strict';
+
+// =====================================================
+//  CẤU HÌNH CẦN ĐIỀN
+// =====================================================
+// Lấy trong Firebase Console > Project settings > Your apps > Web app.
+// Cấu hình này không phải mật khẩu, được phép nằm trong file công khai.
+var firebaseConfig = {
+  apiKey: "PASTE_API_KEY_HERE",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+
+// Gmail được hiện giao diện admin. Chỉ điều khiển phần hiển thị.
+// Bảo mật thật nằm ở firestore.rules, hai danh sách PHẢI giống nhau. Viết chữ thường.
+var ADMIN_EMAILS = [
+  "admin1@gmail.com",
+  "admin2@gmail.com"
+].map(function (x) { return x.toLowerCase(); });
+
+var AUTO_ZOOM = 18; // từ mức zoom này (thanh tỉ lệ khoảng 50 m) thì chỉ còn ảnh vệ tinh
+
+function dms(d, m, s) { return d + m / 60 + s / 3600; }
+
+// 3 điểm mẫu: dùng cho nút "Nạp 3 điểm mẫu" (chỉ hiện khi cơ sở dữ liệu còn trống)
+// và để xem thử khi chưa cấu hình Firebase.
+var SEED = [
+  { id: 'mau_1', viTri: '15°16\'21.9"N 108°25\'52.0"E', lat: dms(15, 16, 21.9), lng: dms(108, 25, 52.0),
+    loai: 'Nước dâng + ngập lụt',
+    nenLam: 'Không lội qua đoạn ngập. Dừng lại, quay đầu, tìm nơi cao ráo và báo cho gia đình hoặc thầy cô.',
+    ngay: '2026-12-07', anh: '', linkGoogle: 'https://maps.app.goo.gl/HEkFaNKX9QVMPgaVA' },
+  { id: 'mau_2', viTri: '15°16\'04.8"N 108°27\'52.3"E', lat: dms(15, 16, 4.8), lng: dms(108, 27, 52.3),
+    loai: 'Ngập lụt',
+    nenLam: 'Không lội qua đoạn ngập. Dừng lại, quay đầu, chờ nước rút và báo cho gia đình hoặc thầy cô.',
+    ngay: '2026-12-07', anh: '', linkGoogle: 'https://maps.app.goo.gl/ptSuj9kwo1CsZXxWA' },
+  { id: 'mau_3', viTri: '15°16\'14.9"N 108°27\'12.6"E', lat: dms(15, 16, 14.9), lng: dms(108, 27, 12.6),
+    loai: 'Ngập lụt',
+    nenLam: 'Không lội qua đoạn ngập. Dừng lại, quay đầu, chờ nước rút và báo cho gia đình hoặc thầy cô.',
+    ngay: '2026-12-07', anh: '', linkGoogle: 'https://maps.app.goo.gl/w76hPxMFDb3mfd8G9' }
+];
+
+// =====================================================
+//  TIỆN ÍCH
+// =====================================================
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function todayISO() { var t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
+function fmtDate(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  return m ? (+m[3]) + '/' + (+m[2]) + '/' + m[1] : (s || '');
+}
+function safeUrl(u) { return /^https:\/\//.test(u || '') ? u : ''; }
+function safeImg(u) { return /^(data:image\/|https:\/\/)/.test(u || '') ? u : ''; }
+function posText(d) { return d.viTri || (Number(d.lat).toFixed(6) + ', ' + Number(d.lng).toFixed(6)); }
+function gmapUrl(d) {
+  return safeUrl(d.linkGoogle) || ('https://www.google.com/maps/search/?api=1&query=' + d.lat + ',' + d.lng);
+}
+function fmtDist(m) {
+  return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
+}
+function setStatus(msg, isErr) {
+  var s = $('connectionStatus');
+  s.textContent = msg;
+  s.classList.toggle('error', !!isErr);
+}
+
+var toastTimer;
+function toast(msg, ms, kind) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.className = kind || 'info';
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.hidden = true; }, ms || 3000);
+}
+
+// Đọc tọa độ dán từ Google Maps: "15.27, 108.43" hoặc 15°16'21.9"N 108°25'52.0"E
+function parseCoord(s) {
+  s = String(s || '').trim();
+  if (!s) return null;
+  var vals = [];
+  if (/[°º]/.test(s)) {
+    var re = /(\d+(?:[.,]\d+)?)\s*[°º]\s*(?:(\d+(?:[.,]\d+)?)\s*['’′]\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:"|”|″|''|’’)\s*)?([NSEWnsew])?/g;
+    var m;
+    while ((m = re.exec(s)) !== null && vals.length < 3) {
+      var v = parseFloat(m[1].replace(',', '.')) +
+              (m[2] ? parseFloat(m[2].replace(',', '.')) / 60 : 0) +
+              (m[3] ? parseFloat(m[3].replace(',', '.')) / 3600 : 0);
+      if (m[4] && /[SsWw]/.test(m[4])) v = -v;
+      vals.push(v);
+    }
+    if (vals.length !== 2) return null;
+  } else {
+    var nums = s.match(/-?\d+(?:\.\d+)?/g);
+    if (!nums || nums.length !== 2) return null;
+    vals = [parseFloat(nums[0]), parseFloat(nums[1])];
+  }
+  var lat = vals[0], lng = vals[1];
+  if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat: lat, lng: lng };
+}
+
+// =====================================================
+//  TRẠNG THÁI
+// =====================================================
+var FIREBASE_READY = !Object.keys(firebaseConfig).some(function (k) { return String(firebaseConfig[k]).indexOf('PASTE_') !== -1; });
+var auth = null, db = null, currentUser = null, isAdmin = false;
+var points = [];        // danh sách điểm hiện có
+var pointsById = {};
+var markers = {};       // id -> marker
+var editing = {};       // id -> tên trường đang sửa
+var pendingOpen = null; // id gim vừa tạo, mở bảng sau khi nó xuất hiện
+var fitted = false;
+
+function serverTs() { return firebase.firestore.FieldValue.serverTimestamp(); }
+function writeError(err) {
+  console.error(err);
+  var msg = (err && err.code === 'permission-denied')
+    ? 'Bị từ chối quyền ghi. Hãy kiểm tra ADMIN_EMAILS và firestore.rules.'
+    : 'Không lưu được: ' + ((err && err.message) || err);
+  toast(msg, 5000, 'err');
+}
+
+// =====================================================
+//  BẢN ĐỒ
+// =====================================================
+var map = L.map('map').setView([15.27, 108.45], 12);
+
+var esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 19,
+  attribution: 'Bản đồ: Esri, HERE, Garmin, OpenStreetMap contributors'
+});
+var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  maxNativeZoom: 18,
+  maxZoom: 19,
+  attribution: 'Ảnh vệ tinh: Esri, Maxar, Earthstar Geographics'
+});
+esriStreet.addTo(map);
+L.control.layers({ 'Bản đồ đường': esriStreet, 'Vệ tinh': sat }).addTo(map);
+L.control.scale({ imperial: false }).addTo(map);
+
+// Zoom gần thì tự chuyển sang vệ tinh, zoom ra thì về bản đồ đường.
+// Đang ở zoom gần mà chọn "Bản đồ đường" thì chặn lại và báo lỗi 3 giây.
+var autoSwitched = false;
+map.on('baselayerchange', function (e) {
+  if (e.layer === esriStreet && map.getZoom() >= AUTO_ZOOM) {
+    var prev = autoSwitched;
+    setTimeout(function () {
+      map.removeLayer(esriStreet);
+      sat.addTo(map);
+      autoSwitched = prev;
+      toast('Bạn chỉ có thể xem bản đồ đường với kích cỡ trên 50 m.', 3000, 'err');
+    }, 0);
+    return;
+  }
+  autoSwitched = false; // người dùng tự chọn lớp
+});
+map.on('zoomend', function () {
+  var z = map.getZoom();
+  if (z >= AUTO_ZOOM && map.hasLayer(esriStreet)) {
+    map.removeLayer(esriStreet); sat.addTo(map); autoSwitched = true;
+  } else if (z < AUTO_ZOOM && autoSwitched && map.hasLayer(sat)) {
+    map.removeLayer(sat); esriStreet.addTo(map); autoSwitched = false;
+  }
+});
+
+// =====================================================
+//  GHIM ĐỎ + BẢNG THÔNG TIN
+// =====================================================
+var PENCIL = 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z';
+var TRASH = 'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z';
+
+var pinIcon = L.divIcon({
+  className: 'pin',
+  html: '<svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true">' +
+        '<path d="M14 0C6.3 0 0 6.1 0 13.7 0 24 14 40 14 40s14-16 14-26.3C28 6.1 21.7 0 14 0z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>' +
+        '<circle cx="14" cy="13.5" r="5" fill="#fff"/></svg>',
+  iconSize: [28, 40],
+  iconAnchor: [14, 40],
+  popupAnchor: [0, -36]
+});
+
+function svgIcon(path) {
+  return '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '" fill="currentColor"/></svg>';
+}
+function iconBtn(path, label, onClick) {
+  var b = el('button', 'icon-btn');
+  b.type = 'button';
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  b.innerHTML = svgIcon(path);
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function refresh(id) {
+  var m = markers[id], d = pointsById[id];
+  if (!m || !d) return;
+  if (m.getPopup()) m.getPopup().update();
+  if (m._icon) m._icon.title = d.loai || '';
+}
+
+function validate(field, v) {
+  if ((field === 'loai' || field === 'nenLam' || field === 'ngay') && !v) {
+    toast('Mục này không được để trống.', 3000, 'err'); return false;
+  }
+  if (field === 'linkGoogle' && v && !safeUrl(v)) {
+    toast('Link phải bắt đầu bằng https://', 3000, 'err'); return false;
+  }
+  return true;
+}
+
+function patchPoint(id, patch) {
+  if (!isAdmin || !db) return Promise.resolve();
+  patch.updatedAt = serverTs();
+  return db.collection('diem').doc(id).update(patch).catch(writeError);
+}
+
+function editor(d, field, type, label) {
+  var box = el('div', 'editor');
+  var input = type === 'textarea' ? el('textarea') : el('input');
+  if (type === 'textarea') input.rows = 3; else input.type = type;
+  input.value = d[field] || '';
+  input.setAttribute('aria-label', label);
+  var save = el('button', 'btn primary', 'Lưu');
+  var cancel = el('button', 'btn', 'Hủy');
+  save.type = cancel.type = 'button';
+  save.addEventListener('click', function () {
+    var v = input.value.trim();
+    if (!validate(field, v)) return;
+    var patch = {}; patch[field] = v;
+    delete editing[d.id];
+    patchPoint(d.id, patch);
+    refresh(d.id);
+  });
+  cancel.addEventListener('click', function () { delete editing[d.id]; refresh(d.id); });
+  box.appendChild(input); box.appendChild(save); box.appendChild(cancel);
+  setTimeout(function () { input.focus(); }, 0);
+  return box;
+}
+
+function addRow(dl, d, field, label, type, shown, emptyText) {
+  var dt = el('dt');
+  dt.appendChild(document.createTextNode(label));
+  if (isAdmin) {
+    dt.appendChild(iconBtn(PENCIL, 'Sửa ' + label.toLowerCase(), function () { editing[d.id] = field; refresh(d.id); }));
+  }
+  var dd = el('dd');
+  if (isAdmin && editing[d.id] === field) {
+    dd.appendChild(editor(d, field, type, label));
+  } else if (shown) {
+    dd.textContent = shown;
+  } else {
+    dd.textContent = emptyText || 'Trống';
+    dd.className = 'empty';
+  }
+  dl.appendChild(dt); dl.appendChild(dd);
+}
+
+var photoTarget = null;
+
+function renderPanel(d) {
+  var root = el('div', 'panel');
+  // Gõ chữ trong bảng không được làm bản đồ zoom/di chuyển
+  L.DomEvent.on(root, 'keydown keyup keypress', L.DomEvent.stopPropagation);
+
+  // Tiêu đề = nguyên nhân / loại nguy hiểm
+  var h = el('h2');
+  if (isAdmin && editing[d.id] === 'loai') {
+    h.style.display = 'block';
+    h.appendChild(editor(d, 'loai', 'text', 'Nguyên nhân / loại nguy hiểm'));
+  } else {
+    h.appendChild(el('span', null, d.loai || 'Địa điểm'));
+    if (isAdmin) h.appendChild(iconBtn(PENCIL, 'Sửa nguyên nhân / loại nguy hiểm', function () { editing[d.id] = 'loai'; refresh(d.id); }));
+  }
+  root.appendChild(h);
+
+  var dl = el('dl');
+  var dtPos = el('dt', null, 'Vị trí ');
+  if (isAdmin) dtPos.appendChild(el('span', 'lock', '(khóa, không sửa được)'));
+  dl.appendChild(dtPos);
+  dl.appendChild(el('dd', null, posText(d)));
+
+  addRow(dl, d, 'nenLam', 'Nên làm gì', 'textarea', d.nenLam);
+  addRow(dl, d, 'ngay', 'Cập nhật', 'date', fmtDate(d.ngay));
+
+  var dtImg = el('dt', null, 'Ảnh tham khảo');
+  if (isAdmin) {
+    dtImg.appendChild(iconBtn(PENCIL, 'Chọn ảnh từ máy', function () {
+      photoTarget = d.id; $('photoInput').value = ''; $('photoInput').click();
+    }));
+  }
+  dl.appendChild(dtImg);
+  var ddImg = el('dd');
+  var src = safeImg(d.anh);
+  if (src) {
+    var img = el('img'); img.src = src; img.alt = 'Ảnh tham khảo: ' + (d.loai || '');
+    ddImg.appendChild(img);
+  } else {
+    ddImg.textContent = 'Trống'; ddImg.className = 'empty';
+  }
+  dl.appendChild(ddImg);
+
+  if (isAdmin) {
+    addRow(dl, d, 'linkGoogle', 'Link Google Maps', 'url', d.linkGoogle, 'Chưa có (đang tự tạo từ tọa độ)');
+  }
+  root.appendChild(dl);
+
+  var a = el('a', 'gmap-link', 'Mở trong Google Maps');
+  a.href = gmapUrl(d); a.target = '_blank'; a.rel = 'noopener noreferrer';
+  root.appendChild(a);
+
+  if (isAdmin) {
+    var row = el('div', 'admin-row');
+    if (src) {
+      var rm = el('button', 'btn', 'Xóa ảnh'); rm.type = 'button';
+      rm.addEventListener('click', function () { patchPoint(d.id, { anh: '' }); });
+      row.appendChild(rm);
+    }
+    var del = el('button', 'btn danger'); del.type = 'button';
+    del.innerHTML = svgIcon(TRASH) + ' Xóa gim';
+    del.setAttribute('aria-label', 'Xóa gim này');
+    del.addEventListener('click', function () { deletePoint(d.id); });
+    row.appendChild(del);
+    root.appendChild(row);
+  }
+  return root;
+}
+
+function addMarker(id) {
+  var d = pointsById[id];
+  var m = L.marker([Number(d.lat), Number(d.lng)], { icon: pinIcon, title: d.loai || 'Địa điểm' })
+    .addTo(map)
+    .bindPopup(function () {
+      var p = pointsById[id];
+      return p ? renderPanel(p) : '';
+    }, { maxWidth: 320, minWidth: 250 });
+  markers[id] = m;
+}
+
+// Nhận danh sách điểm mới (từ Firestore hoặc dữ liệu mẫu) và cập nhật bản đồ
+function onPoints(list) {
+  points = list.filter(function (d) { return isFinite(Number(d.lat)) && isFinite(Number(d.lng)); });
+  pointsById = {};
+  points.forEach(function (d) { pointsById[d.id] = d; });
+
+  Object.keys(markers).forEach(function (id) {
+    if (!pointsById[id]) {
+      map.removeLayer(markers[id]);
+      delete markers[id];
+      delete editing[id];
+    }
+  });
+  points.forEach(function (d) {
+    if (!markers[d.id]) addMarker(d.id);
+    else if (!editing[d.id]) refresh(d.id); // đang sửa dở thì không làm mới, tránh mất chữ đang gõ
+  });
+
+  if (!fitted && points.length) {
+    map.fitBounds(points.map(function (d) { return [Number(d.lat), Number(d.lng)]; }), { padding: [60, 60], maxZoom: 15 });
+    fitted = true;
+  }
+  if (pendingOpen && markers[pendingOpen]) { markers[pendingOpen].openPopup(); pendingOpen = null; }
+  updateAuthUI();
+}
+
+function addPoint(ll) {
+  if (!isAdmin || !db) return;
+  var lat = +ll.lat.toFixed(6), lng = +ll.lng.toFixed(6);
+  var id = 'diem_' + Date.now();
+  pendingOpen = id;
+  db.collection('diem').doc(id).set({
+    loai: 'Chưa nhập',
+    viTri: lat.toFixed(6) + ', ' + lng.toFixed(6),
+    lat: lat, lng: lng,
+    nenLam: 'Chưa nhập',
+    ngay: todayISO(), anh: '', linkGoogle: '',
+    updatedAt: serverTs()
+  }).catch(function (err) { pendingOpen = null; writeError(err); });
+}
+
+function deletePoint(id) {
+  if (!isAdmin || !db) return;
+  if (!confirm('Xóa gim này? Không hoàn tác được.')) return;
+  map.closePopup();
+  db.collection('diem').doc(id).delete()
+    .then(function () { toast('Đã xóa gim.', 2500, 'info'); })
+    .catch(writeError);
+}
+
+// =====================================================
+//  ẢNH THAM KHẢO (chọn từ máy admin, nén nhỏ rồi lưu cùng điểm)
+// =====================================================
+var MAX_PHOTO_CHARS = 380000; // phải nhỏ hơn giới hạn trong firestore.rules (400000)
+function shrinkPhoto(img, maxSide, quality) {
+  var s = Math.min(1, maxSide / Math.max(img.width, img.height));
+  var c = document.createElement('canvas');
+  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', quality);
+}
+function processPhoto(file, cb) {
+  var fr = new FileReader();
+  fr.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var out = shrinkPhoto(img, 800, 0.72);
+      if (out.length > MAX_PHOTO_CHARS) out = shrinkPhoto(img, 600, 0.55);
+      cb(out.length > MAX_PHOTO_CHARS ? null : out);
+    };
+    img.onerror = function () { cb(null); };
+    img.src = fr.result;
+  };
+  fr.onerror = function () { cb(null); };
+  fr.readAsDataURL(file);
+}
+$('photoInput').addEventListener('change', function () {
+  var file = this.files && this.files[0];
+  var id = photoTarget;
+  if (!file || !id || !pointsById[id]) return;
+  processPhoto(file, function (url) {
+    if (!url) { toast('Không đọc được ảnh này hoặc ảnh quá nặng. Hãy thử ảnh khác.', 4000, 'err'); return; }
+    patchPoint(id, { anh: url });
+  });
+});
+
+// =====================================================
+//  CHỌN ĐIỂM TRÊN BẢN ĐỒ + RÀ SOÁT
+// =====================================================
+var placing = false;
+var selectedLL = null, selectedPopup = null;
+var myLL = null, myMarker = null, myCircle = null;
+var radarLine = null;
+
+function clearRadar() { if (radarLine) { map.removeLayer(radarLine); radarLine = null; } }
+
+map.on('popupclose', function (e) {
+  if (e.popup === selectedPopup) { selectedPopup = null; selectedLL = null; clearRadar(); }
+});
+
+map.on('click', function (e) {
+  if (placing) {
+    setPlacing(false);
+    addPoint(e.latlng);
+    return;
+  }
+  clearRadar();
+  var lat = e.latlng.lat.toFixed(6), lng = e.latlng.lng.toFixed(6);
+  var txt = lat + ', ' + lng;
+  var box = el('div', 'coord');
+  box.appendChild(document.createTextNode('Tọa độ: '));
+  box.appendChild(el('b', null, txt));
+  box.appendChild(document.createElement('br'));
+  var b = el('button', 'btn', 'Sao chép'); b.type = 'button';
+  b.addEventListener('click', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { b.textContent = 'Đã sao chép'; });
+    else b.textContent = 'Không sao chép được';
+  });
+  box.appendChild(b);
+  var pop = L.popup().setLatLng(e.latlng).setContent(box).openOn(map);
+  selectedPopup = pop;      // gán SAU khi mở, vì mở popup mới sẽ đóng popup cũ
+  selectedLL = e.latlng;
+});
+
+function radar() {
+  var origin = selectedLL || myLL;
+  if (!origin) { toast('Vui lòng chọn điểm cần rà soát trên bản đồ.', 3000, 'err'); return; }
+  if (!points.length) { toast('Chưa có điểm nguy hiểm nào để rà soát.', 3000, 'err'); return; }
+  var best = null, bd = Infinity;
+  points.forEach(function (d) {
+    var m = map.distance(origin, [Number(d.lat), Number(d.lng)]);
+    if (m < bd) { bd = m; best = d; }
+  });
+  clearRadar();
+  var to = [Number(best.lat), Number(best.lng)];
+  radarLine = L.polyline([origin, to], { color: '#dc2626', weight: 3, dashArray: '6 8' }).addTo(map);
+  map.fitBounds([origin, to], { padding: [90, 90], maxZoom: 16 });
+  toast('Điểm nguy hiểm gần nhất ' + (selectedLL ? 'so với điểm đã chọn' : 'so với vị trí của bạn') +
+        ': ' + (best.loai || 'Địa điểm') + ', cách khoảng ' + fmtDist(bd) + ' (đường thẳng, không phải đường đi).', 6500, 'info');
+}
+
+// =====================================================
+//  NÚT BÊN TRÁI = TÍNH NĂNG
+// =====================================================
+function leftButton(text, onClick) {
+  var C = L.Control.extend({
+    options: { position: 'topleft' },
+    onAdd: function () {
+      var b = L.DomUtil.create('button', 'map-btn');
+      b.type = 'button'; b.textContent = text;
+      L.DomEvent.disableClickPropagation(b);
+      b.addEventListener('click', onClick);
+      return b;
+    }
+  });
+  map.addControl(new C());
+}
+leftButton('Vị trí của tôi', function () { map.locate({ setView: true, maxZoom: 16 }); });
+leftButton('Rà soát', radar);
+
+map.on('locationfound', function (e) {
+  myLL = e.latlng;
+  if (myCircle) map.removeLayer(myCircle);
+  if (myMarker) map.removeLayer(myMarker);
+  myCircle = L.circle(e.latlng, { radius: e.accuracy }).addTo(map);
+  myMarker = L.marker(e.latlng).addTo(map)
+    .bindPopup('Bạn đang ở đây (sai số khoảng ' + Math.round(e.accuracy) + ' m)').openPopup();
+});
+map.on('locationerror', function () {
+  toast('Không lấy được vị trí. Hãy bật định vị và cho phép trình duyệt truy cập.', 4000, 'err');
+});
+
+// =====================================================
+//  NÚT BÊN PHẢI = CÔNG CỤ (đăng nhập + admin)
+// =====================================================
+var loginBtn, logoutBtn, authInfo, toolsWrap, btnQuick, btnCoord, btnSeed;
+
+function setPlacing(v) {
+  placing = v;
+  $('map').classList.toggle('placing', v);
+  if (btnQuick) {
+    btnQuick.classList.toggle('active', v);
+    btnQuick.setAttribute('aria-pressed', v ? 'true' : 'false');
+  }
+  if (v) toast('Bấm lên bản đồ để đặt gim. Bấm lại nút hoặc nhấn Esc để hủy.', 4000, 'info');
+}
+
+function updateAuthUI() {
+  if (!loginBtn) return;
+  loginBtn.hidden = !!currentUser;
+  logoutBtn.hidden = !currentUser;
+  authInfo.hidden = !currentUser;
+  authInfo.textContent = currentUser ? ((isAdmin ? 'Admin: ' : 'Không có quyền: ') + currentUser.email) : '';
+  toolsWrap.hidden = !isAdmin;
+  btnSeed.hidden = !(isAdmin && points.length === 0);
+}
+
+var Tools = L.Control.extend({
+  options: { position: 'topright' },
+  onAdd: function () {
+    var box = L.DomUtil.create('div', 'tools-box');
+    L.DomEvent.disableClickPropagation(box);
+    L.DomEvent.disableScrollPropagation(box);
+
+    authInfo = el('div', 'who'); authInfo.hidden = true;
+    loginBtn = el('button', 'btn', 'Đăng nhập Admin');
+    toolsWrap = el('div', 'admin-tools'); toolsWrap.hidden = true;
+    btnQuick = el('button', 'btn', 'Gim nhanh'); btnQuick.setAttribute('aria-pressed', 'false');
+    btnCoord = el('button', 'btn', 'Thêm tọa độ');
+    btnSeed = el('button', 'btn', 'Nạp 3 điểm mẫu'); btnSeed.hidden = true;
+    logoutBtn = el('button', 'btn', 'Đăng xuất'); logoutBtn.hidden = true;
+    [loginBtn, btnQuick, btnCoord, btnSeed, logoutBtn].forEach(function (b) { b.type = 'button'; });
+    [btnQuick, btnCoord, btnSeed].forEach(function (b) { toolsWrap.appendChild(b); });
+    box.appendChild(authInfo);
+    box.appendChild(loginBtn);
+    box.appendChild(toolsWrap);
+    box.appendChild(logoutBtn);
+
+    loginBtn.addEventListener('click', function () {
+      if (!auth) { toast('Website chưa được cấu hình Firebase nên chưa đăng nhập được.', 4000, 'err'); return; }
+      var provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      auth.signInWithPopup(provider).catch(function (err) {
+        if (err && err.code === 'auth/popup-blocked') { auth.signInWithRedirect(provider); return; }
+        if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) return;
+        console.error(err);
+        toast('Đăng nhập chưa thành công: ' + ((err && err.message) || err), 5000, 'err');
+      });
+    });
+    logoutBtn.addEventListener('click', function () { if (auth) auth.signOut(); });
+    btnQuick.addEventListener('click', function () { setPlacing(!placing); });
+    btnCoord.addEventListener('click', function () {
+      setPlacing(false);
+      $('coordInput').value = ''; $('coordErr').textContent = '';
+      $('coordDlg').showModal();
+      $('coordInput').focus();
+    });
+    btnSeed.addEventListener('click', function () {
+      if (!isAdmin || !db || points.length) return;
+      if (!confirm('Nạp 3 điểm mẫu vào cơ sở dữ liệu?')) return;
+      btnSeed.disabled = true;
+      var batch = db.batch();
+      SEED.forEach(function (s) {
+        var data = {}; Object.keys(s).forEach(function (k) { if (k !== 'id') data[k] = s[k]; });
+        data.updatedAt = serverTs();
+        batch.set(db.collection('diem').doc(s.id), data);
+      });
+      batch.commit()
+        .then(function () { toast('Đã nạp 3 điểm mẫu.', 3000, 'info'); })
+        .catch(writeError)
+        .then(function () { btnSeed.disabled = false; });
+    });
+    return box;
+  }
+});
+map.addControl(new Tools());
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && placing) setPlacing(false);
+});
+
+// ----- Hộp thoại: thêm gim bằng tọa độ dán từ Google Maps -----
+function submitCoord() {
+  var p = parseCoord($('coordInput').value);
+  if (!p) {
+    $('coordErr').textContent = 'Không đọc được tọa độ. Hãy dán đúng định dạng copy từ Google Maps (vĩ độ trước, kinh độ sau).';
+    return;
+  }
+  var outside = p.lat < 14.3 || p.lat > 15.7 || p.lng < 108.0 || p.lng > 109.3;
+  if (outside && !confirm('Tọa độ này nằm ngoài khu vực Quảng Ngãi. Bạn vẫn muốn tạo gim?')) return;
+  $('coordDlg').close();
+  map.setView([p.lat, p.lng], 16);
+  addPoint(L.latLng(p.lat, p.lng));
+}
+$('coordOk').addEventListener('click', submitCoord);
+$('coordCancel').addEventListener('click', function () { $('coordDlg').close(); });
+$('coordInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitCoord(); });
+
+// =====================================================
+//  KẾT NỐI FIREBASE (đăng nhập Google + Firestore)
+// =====================================================
+function startFirebase() {
+  try {
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+  } catch (err) {
+    console.error(err);
+    setStatus('Lỗi cấu hình Firebase', true);
+    return;
+  }
+
+  // Ai cũng đọc được, nên đăng ký nhận dữ liệu một lần ngay từ đầu
+  db.collection('diem').onSnapshot(function (snap) {
+    onPoints(snap.docs.map(function (doc) {
+      var d = doc.data(); d.id = doc.id; return d;
+    }));
+    setStatus('Đã đồng bộ dữ liệu');
+  }, function (err) {
+    console.error(err);
+    setStatus('Không đọc được dữ liệu', true);
+    toast('Không đọc được dữ liệu từ máy chủ. Kiểm tra mạng và firestore.rules.', 5000, 'err');
+  });
+
+  auth.onAuthStateChanged(function (user) {
+    currentUser = user;
+    var email = ((user && user.email) || '').toLowerCase();
+    isAdmin = !!user && user.emailVerified === true && ADMIN_EMAILS.indexOf(email) !== -1;
+    if (!isAdmin) { editing = {}; setPlacing(false); }
+    map.closePopup();
+    updateAuthUI();
+    if (user && !isAdmin) {
+      toast('Tài khoản ' + email + ' chưa được cấp quyền quản trị. Bạn vẫn xem được bản đồ.', 5000, 'err');
+    }
+  });
+}
+
+if (FIREBASE_READY) {
+  startFirebase();
+} else {
+  // Chưa cấu hình: hiện dữ liệu mẫu để xem thử giao diện, chưa đăng nhập hay sửa được.
+  setStatus('Chưa cấu hình Firebase (đang hiện dữ liệu mẫu)', true);
+  onPoints(SEED.map(function (s) { var d = {}; Object.keys(s).forEach(function (k) { d[k] = s[k]; }); return d; }));
+}
+</script>
+</body>
+</html>
