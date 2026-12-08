@@ -107,19 +107,20 @@
 // Lấy trong Firebase Console > Project settings > Your apps > Web app.
 // Cấu hình này không phải mật khẩu, được phép nằm trong file công khai.
 var firebaseConfig = {
-  apiKey: "PASTE_API_KEY_HERE",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyD5WT-MGqZXXKK4iaSVGDSh13-xnHA4HwM",
+  authDomain: "anti-lulut-in-tra-bong-map.firebaseapp.com",
+  projectId: "anti-lulut-in-tra-bong-map",
+  storageBucket: "anti-lulut-in-tra-bong-map.firebasestorage.app",
+  messagingSenderId: "134368587299",
+  appId: "1:134368587299:web:9fe1b1645acb4381d84b96",
+  measurementId: "G-0T9Q2L3QVM"
 };
 
 // Gmail được hiện giao diện admin. Chỉ điều khiển phần hiển thị.
 // Bảo mật thật nằm ở firestore.rules, hai danh sách PHẢI giống nhau. Viết chữ thường.
 var ADMIN_EMAILS = [
-  "admin1@gmail.com",
-  "admin2@gmail.com"
+  "khanhnguyen1511209@gmail.com",
+  "tinhnhuw3007@gmail.com"
 ].map(function (x) { return x.toLowerCase(); });
 
 var AUTO_ZOOM = 18; // từ mức zoom này (thanh tỉ lệ khoảng 50 m) thì chỉ còn ảnh vệ tinh
