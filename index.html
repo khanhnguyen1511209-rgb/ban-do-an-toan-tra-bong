@@ -698,7 +698,7 @@
   .icon-btn svg { width: calc(16px * var(--ui-scale)); height: calc(16px * var(--ui-scale)); }
   .icon-btn:hover { background: #e5e7eb; }
 
-  /* Ảnh tham khảo: thu gọn mặc định thành nút bấm "Xem tham khảo" + dấu "+" cho admin */
+  /* Ảnh & video tham khảo: thu gọn mặc định thành nút bấm "Xem tham khảo" + dấu "+" cho admin */
   .ref-media-head {
     display: inline-flex;
     align-items: center;
@@ -737,6 +737,41 @@
   }
   .add-photo-plus-btn:hover { background: #bbf7d0; }
 
+  .add-media-chooser {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 6px;
+    border-radius: 8px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+  }
+  .add-media-opt {
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid #15803d;
+    background: #ffffff;
+    color: #14532d;
+    font: inherit;
+    font-size: calc(.74rem * var(--ui-scale));
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .add-media-opt:hover { background: #dcfce7; }
+  .add-media-opt.cancel { border-color: #9ca3af; color: #374151; }
+
+  .trim-status-box {
+    margin-top: 6px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #78350f;
+    font-size: calc(.76rem * var(--ui-scale));
+    font-weight: 600;
+  }
+
   .gallery-strip {
     display: flex;
     flex-direction: row;
@@ -750,7 +785,7 @@
   .gallery-item {
     position: relative;
     flex: 0 0 auto;
-    width: calc(112px * var(--ui-scale));
+    width: calc(114px * var(--ui-scale));
     border-radius: 8px;
     border: 1px solid #d1d5db;
     background: #f9fafb;
@@ -775,6 +810,20 @@
     object-fit: cover;
     display: block;
   }
+  .video-thumb-box {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: calc(.72rem * var(--ui-scale));
+    font-weight: 700;
+  }
+  .video-thumb-ico { font-size: calc(1.25rem * var(--ui-scale)); line-height: 1; }
   .gallery-caption {
     margin-top: 4px;
     font-size: calc(.7rem * var(--ui-scale));
@@ -805,7 +854,7 @@
   .gallery-act-btn.view { border-color: #1d4ed8; color: #1d4ed8; background: #eff6ff; }
   .gallery-act-btn.del { border-color: #b91c1c; color: #991b1b; background: #fef2f2; }
 
-  /* Khung xem phóng to ảnh có zoom vào / zoom ra */
+  /* Khung xem phóng to ảnh có zoom vào / zoom ra & video tắt tiếng + dấu X */
   .photo-viewer-dlg {
     width: min(94vw, 680px);
     max-width: 94vw;
@@ -880,6 +929,12 @@
     transform-origin: center center;
     transition: transform 150ms ease;
     user-select: none;
+  }
+  .photo-viewer-video {
+    width: 100%;
+    max-height: 100%;
+    border-radius: 6px;
+    background: #000;
   }
 
   .editor { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1174,19 +1229,21 @@
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
+<input type="file" id="videoInput" accept="video/*" hidden>
 
 <dialog id="photoViewerDlg" class="photo-viewer-dlg" aria-labelledby="pvTitle">
   <div class="photo-viewer-top">
-    <span id="pvTitle" class="photo-viewer-title">Xem ảnh tham khảo</span>
-    <div class="photo-viewer-controls">
+    <span id="pvTitle" class="photo-viewer-title">Xem minh họa</span>
+    <div class="photo-viewer-controls" id="pvPhotoControls">
       <button type="button" id="pvZoomOut" class="pv-btn" aria-label="Thu nhỏ ảnh">−</button>
       <button type="button" id="pvZoomReset" class="pv-btn" aria-label="Đặt lại tỉ lệ 100%">100%</button>
       <button type="button" id="pvZoomIn" class="pv-btn" aria-label="Phóng to ảnh">+</button>
-      <button type="button" id="pvClose" class="pv-close-btn" aria-label="Đóng khung xem ảnh">×</button>
     </div>
+    <button type="button" id="pvClose" class="pv-close-btn" aria-label="Đóng khung xem">×</button>
   </div>
   <div id="pvStage" class="photo-viewer-stage">
     <img id="pvImg" class="photo-viewer-img" alt="">
+    <video id="pvVideo" class="photo-viewer-video" controls muted playsinline preload="metadata" hidden></video>
   </div>
 </dialog>
 
@@ -1293,7 +1350,9 @@ var OFFICIAL_URL = '';
 
 var MAX_PHOTOS_PER_POINT = 5;
 var MAX_SINGLE_PHOTO_CHARS = 180000;
-var MAX_TOTAL_PHOTOS_CHARS = 680000; // giữ tổng dung lượng ảnh trên 1 điểm an toàn dưới trần 1 MB của Firestore
+var MAX_TOTAL_MEDIA_CHARS = 780000;
+var MAX_VIDEO_SECONDS = 9;
+var MAX_VIDEO_DATA_CHARS = 480000;
 
 var SAFETY_TIPS = [
   "Không lội qua suối, ngầm tràn hoặc đường ngập khi nước chảy xiết.",
@@ -1320,15 +1379,15 @@ var SEED = [
   { id: 'mau_1', viTri: '15°16\'21.9"N 108°25\'52.0"E', lat: dms(15, 16, 21.9), lng: dms(108, 25, 52.0),
     loai: 'Nước dâng + ngập lụt',
     nenLam: 'Không lội qua đoạn ngập. Dừng lại, quay đầu, tìm nơi cao ráo và báo cho gia đình hoặc thầy cô.',
-    ngay: '2026-12-07', anh: '', dsAnh: [], linkGoogle: 'https://maps.app.goo.gl/HEkFaNKX9QVMPgaVA' },
+    ngay: '2026-12-07', anh: '', dsAnh: [], videoData: '', linkGoogle: 'https://maps.app.goo.gl/HEkFaNKX9QVMPgaVA' },
   { id: 'mau_2', viTri: '15°16\'04.8"N 108°27\'52.3"E', lat: dms(15, 16, 4.8), lng: dms(108, 27, 52.3),
     loai: 'Ngập lụt',
     nenLam: 'Không lội qua đoạn ngập. Dừng lại, quay đầu, chờ nước rút và báo cho gia đình hoặc thầy cô.',
-    ngay: '2026-12-07', anh: '', dsAnh: [], linkGoogle: 'https://maps.app.goo.gl/ptSuj9kwo1CsZXxWA' },
+    ngay: '2026-12-07', anh: '', dsAnh: [], videoData: '', linkGoogle: 'https://maps.app.goo.gl/ptSuj9kwo1CsZXxWA' },
   { id: 'mau_3', viTri: '15°16\'14.9"N 108°27\'12.6"E', lat: dms(15, 16, 14.9), lng: dms(108, 27, 12.6),
     loai: 'Ngập lụt',
     nenLam: 'Không lội qua đoạn ngập. Dừng lại, quay đầu, chờ nước rút và báo cho gia đình hoặc thầy cô.',
-    ngay: '2026-12-07', anh: '', dsAnh: [], linkGoogle: 'https://maps.app.goo.gl/w76hPxMFDb3mfd8G9' }
+    ngay: '2026-12-07', anh: '', dsAnh: [], videoData: '', linkGoogle: 'https://maps.app.goo.gl/w76hPxMFDb3mfd8G9' }
 ];
 
 // =====================================================
@@ -1349,6 +1408,7 @@ function fmtDate(s) {
 }
 function safeUrl(u) { return /^https:\/\//.test(u || '') ? u : ''; }
 function safeImg(u) { return /^(data:image\/|https:\/\/)/.test(u || '') ? u : ''; }
+function safeVideo(u) { return /^(data:video\/|blob:|https:\/\/)/.test(u || '') ? u : ''; }
 function posText(d) { return d.viTri || (Number(d.lat).toFixed(6) + ', ' + Number(d.lng).toFixed(6)); }
 function gmapUrl(d) {
   return safeUrl(d.linkGoogle) || ('https://www.google.com/maps/search/?api=1&query=' + d.lat + ',' + d.lng);
@@ -1432,6 +1492,10 @@ function getPointPhotos(d) {
   return list;
 }
 
+function getPointVideo(d) {
+  return safeVideo(d.videoData);
+}
+
 function parseCoord(s) {
   s = String(s || '').trim();
   if (!s) return null;
@@ -1488,8 +1552,11 @@ var points = [];
 var pointsById = {};
 var markers = {};
 var editing = {};
-var galleryExpanded = {}; // id điểm -> true/false (mặc định thu gọn)
-var activePhotoMenu = {}; // id điểm -> index ảnh đang mở lựa chọn Xem/Xóa (hoặc 'all')
+var galleryExpanded = {};
+var addChooserOpen = {};
+var videoTrimmingState = {};
+var activePhotoMenu = {};
+var activeVideoMenu = {};
 var pendingOpen = null;
 var fitted = false;
 var pulseDone = false;
@@ -1570,7 +1637,7 @@ map.on('zoomend', function () {
 });
 
 // =====================================================
-//  KHUNG XEM PHÓNG TO ẢNH (ZOOM VÀO / ZOOM RA + DẤU X)
+//  KHUNG XEM PHÓNG TO ẢNH (ZOOM VÀO / ZOOM RA) & VIDEO (TẮT TIẾNG) + DẤU X
 // =====================================================
 var pvZoom = 1;
 function applyPhotoZoom() {
@@ -1583,12 +1650,42 @@ function openPhotoViewer(src, titleText) {
   if (!clean) return;
   pvZoom = 1;
   $('pvTitle').textContent = titleText || 'Xem ảnh tham khảo';
+  $('pvPhotoControls').hidden = false;
+  $('pvVideo').pause();
+  $('pvVideo').removeAttribute('src');
+  $('pvVideo').load();
+  $('pvVideo').hidden = true;
+  $('pvImg').hidden = false;
   $('pvImg').src = clean;
   $('pvImg').alt = titleText || 'Ảnh tham khảo';
   $('pvStage').scrollTop = 0;
   $('pvStage').scrollLeft = 0;
   applyPhotoZoom();
   $('photoViewerDlg').showModal();
+}
+function openVideoViewer(src, titleText) {
+  var clean = safeVideo(src);
+  if (!clean) return;
+  $('pvTitle').textContent = (titleText || 'Video tham khảo') + ' (đã tắt tiếng)';
+  $('pvPhotoControls').hidden = true;
+  $('pvImg').hidden = true;
+  $('pvImg').removeAttribute('src');
+  var vid = $('pvVideo');
+  vid.hidden = false;
+  vid.muted = true;
+  vid.src = clean;
+  vid.load();
+  $('pvStage').scrollTop = 0;
+  $('pvStage').scrollLeft = 0;
+  $('photoViewerDlg').showModal();
+  vid.play().catch(function () {});
+}
+function closeViewerDialog() {
+  var vid = $('pvVideo');
+  vid.pause();
+  vid.removeAttribute('src');
+  vid.load();
+  $('photoViewerDlg').close();
 }
 (function initPhotoViewer() {
   $('pvZoomIn').addEventListener('click', function () {
@@ -1603,11 +1700,15 @@ function openPhotoViewer(src, titleText) {
     pvZoom = 1;
     applyPhotoZoom();
   });
-  $('pvClose').addEventListener('click', function () {
-    $('photoViewerDlg').close();
+  $('pvClose').addEventListener('click', closeViewerDialog);
+  $('photoViewerDlg').addEventListener('close', function () {
+    var vid = $('pvVideo');
+    vid.pause();
+    vid.removeAttribute('src');
+    vid.load();
   });
   $('photoViewerDlg').addEventListener('click', function (ev) {
-    if (ev.target === this) this.close();
+    if (ev.target === this) closeViewerDialog();
   });
 })();
 
@@ -1674,6 +1775,13 @@ function deletePhotoAt(d, idx) {
   toast('Đã xóa ảnh.', 2500, 'info');
 }
 
+function deleteVideo(d) {
+  delete activeVideoMenu[d.id];
+  patchPoint(d.id, { videoData: '' });
+  refresh(d.id);
+  toast('Đã xóa video của điểm.', 2500, 'info');
+}
+
 function clearAllPhotos(d) {
   delete activePhotoMenu[d.id];
   patchPoint(d.id, { dsAnh: [], anh: '' });
@@ -1722,7 +1830,7 @@ function addRow(dl, d, field, label, type, shown, emptyText) {
   dl.appendChild(dt); dl.appendChild(dd);
 }
 
-var photoTarget = null;
+var mediaTarget = null;
 
 function svUrl(d) {
   return 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + d.lat + ',' + d.lng;
@@ -1762,13 +1870,17 @@ function streetViewControl(d) {
   return wrap;
 }
 
-function renderPhotoSection(dl, d) {
+function renderMediaSection(dl, d) {
   var photos = getPointPhotos(d);
+  var videoSrc = getPointVideo(d);
+  var totalCount = photos.length + (videoSrc ? 1 : 0);
   var isExpanded = !!galleryExpanded[d.id];
+  var canAddPhoto = photos.length < MAX_PHOTOS_PER_POINT;
+  var canAddVideo = !videoSrc;
 
   var dtImg = el('dt');
   var headWrap = el('span', 'ref-media-head');
-  headWrap.appendChild(document.createTextNode('Ảnh tham khảo'));
+  headWrap.appendChild(document.createTextNode('Ảnh & video tham khảo'));
 
   var toggleBtn = el('button', 'ref-toggle-link', isExpanded ? '(Thu gọn)' : '(Xem tham khảo)');
   toggleBtn.type = 'button';
@@ -1779,16 +1891,15 @@ function renderPhotoSection(dl, d) {
   });
   headWrap.appendChild(toggleBtn);
 
-  if (isAdmin && photos.length < MAX_PHOTOS_PER_POINT) {
+  if (isAdmin && (canAddPhoto || canAddVideo) && !videoTrimmingState[d.id]) {
     var plusBtn = el('button', 'add-photo-plus-btn', '+');
     plusBtn.type = 'button';
-    plusBtn.title = 'Thêm ảnh (' + photos.length + '/' + MAX_PHOTOS_PER_POINT + ')';
-    plusBtn.setAttribute('aria-label', 'Thêm ảnh tham khảo');
+    plusBtn.title = 'Thêm ảnh (tối đa ' + MAX_PHOTOS_PER_POINT + ') hoặc video (tối đa 1)';
+    plusBtn.setAttribute('aria-label', 'Thêm ảnh hoặc video tham khảo');
     plusBtn.addEventListener('click', function () {
       galleryExpanded[d.id] = true;
-      photoTarget = d.id;
-      $('photoInput').value = '';
-      $('photoInput').click();
+      addChooserOpen[d.id] = !addChooserOpen[d.id];
+      refresh(d.id);
     });
     headWrap.appendChild(plusBtn);
   }
@@ -1796,21 +1907,62 @@ function renderPhotoSection(dl, d) {
   dl.appendChild(dtImg);
 
   var ddImg = el('dd');
+
+  if (videoTrimmingState[d.id]) {
+    ddImg.appendChild(el('div', 'trim-status-box', videoTrimmingState[d.id]));
+  }
+
+  if (isAdmin && addChooserOpen[d.id] && !videoTrimmingState[d.id]) {
+    var chooser = el('div', 'add-media-chooser');
+    if (canAddPhoto) {
+      var bPhoto = el('button', 'add-media-opt', '+ Ảnh (' + photos.length + '/' + MAX_PHOTOS_PER_POINT + ')');
+      bPhoto.type = 'button';
+      bPhoto.addEventListener('click', function () {
+        addChooserOpen[d.id] = false;
+        mediaTarget = d.id;
+        $('photoInput').value = '';
+        $('photoInput').click();
+      });
+      chooser.appendChild(bPhoto);
+    }
+    if (canAddVideo) {
+      var bVid = el('button', 'add-media-opt', '+ Video (tối đa ' + MAX_VIDEO_SECONDS + 's)');
+      bVid.type = 'button';
+      bVid.addEventListener('click', function () {
+        addChooserOpen[d.id] = false;
+        mediaTarget = d.id;
+        $('videoInput').value = '';
+        $('videoInput').click();
+      });
+      chooser.appendChild(bVid);
+    }
+    var bCancel = el('button', 'add-media-opt cancel', 'Hủy');
+    bCancel.type = 'button';
+    bCancel.addEventListener('click', function () {
+      addChooserOpen[d.id] = false;
+      refresh(d.id);
+    });
+    chooser.appendChild(bCancel);
+    ddImg.appendChild(chooser);
+  }
+
   if (!isExpanded) {
-    ddImg.textContent = photos.length ? ('Đã có ' + photos.length + ' ảnh (bấm Xem tham khảo để mở)') : 'Chưa mở xem';
-    ddImg.className = 'empty';
+    var sumTxt = totalCount
+      ? ('Đã có ' + photos.length + ' ảnh' + (videoSrc ? ' + 1 video' : '') + ' (bấm Xem tham khảo để mở)')
+      : 'Chưa mở xem';
+    ddImg.appendChild(el('div', 'empty', sumTxt));
     dl.appendChild(ddImg);
     return;
   }
 
-  if (!photos.length) {
-    ddImg.textContent = 'Trống';
-    ddImg.className = 'empty';
+  if (!totalCount) {
+    ddImg.appendChild(el('div', 'empty', 'Trống'));
     dl.appendChild(ddImg);
     return;
   }
 
   var strip = el('div', 'gallery-strip');
+
   photos.forEach(function (src, idx) {
     var item = el('div', 'gallery-item');
     var thumbBtn = el('button', 'gallery-thumb-btn');
@@ -1824,6 +1976,7 @@ function renderPhotoSection(dl, d) {
 
     thumbBtn.addEventListener('click', function () {
       if (isAdmin) {
+        activeVideoMenu[d.id] = false;
         activePhotoMenu[d.id] = activePhotoMenu[d.id] === idx ? null : idx;
         refresh(d.id);
       } else {
@@ -1856,6 +2009,51 @@ function renderPhotoSection(dl, d) {
     strip.appendChild(item);
   });
 
+  if (videoSrc) {
+    var vItem = el('div', 'gallery-item video-card');
+    var vThumbBtn = el('button', 'gallery-thumb-btn');
+    vThumbBtn.type = 'button';
+    vThumbBtn.setAttribute('aria-label', 'Video tham khảo của ' + (d.loai || 'điểm'));
+
+    var vBox = el('div', 'video-thumb-box');
+    vBox.innerHTML = '<span class="video-thumb-ico" aria-hidden="true">🎬</span><span>Video tắt tiếng</span>';
+    vThumbBtn.appendChild(vBox);
+
+    vThumbBtn.addEventListener('click', function () {
+      if (isAdmin) {
+        activePhotoMenu[d.id] = null;
+        activeVideoMenu[d.id] = !activeVideoMenu[d.id];
+        refresh(d.id);
+      } else {
+        openVideoViewer(videoSrc, d.loai || 'Video tham khảo');
+      }
+    });
+
+    vItem.appendChild(vThumbBtn);
+    vItem.appendChild(el('div', 'gallery-caption', 'Video (≤' + MAX_VIDEO_SECONDS + 's)'));
+
+    if (isAdmin && activeVideoMenu[d.id]) {
+      var vMenu = el('div', 'gallery-menu');
+      var vViewBtn = el('button', 'gallery-act-btn view', 'Xem');
+      vViewBtn.type = 'button';
+      vViewBtn.addEventListener('click', function () {
+        openVideoViewer(videoSrc, d.loai || 'Video tham khảo');
+      });
+
+      var vDelBtn = el('button', 'gallery-act-btn del', 'Xóa');
+      vDelBtn.type = 'button';
+      vDelBtn.addEventListener('click', function () {
+        deleteVideo(d);
+      });
+
+      vMenu.appendChild(vViewBtn);
+      vMenu.appendChild(vDelBtn);
+      vItem.appendChild(vMenu);
+    }
+
+    strip.appendChild(vItem);
+  }
+
   ddImg.appendChild(strip);
   dl.appendChild(ddImg);
 }
@@ -1883,7 +2081,7 @@ function renderPanel(d) {
 
   addRow(dl, d, 'nenLam', 'Nên làm gì', 'textarea', d.nenLam);
   addRow(dl, d, 'ngay', 'Cập nhật', 'date', fmtDate(d.ngay));
-  renderPhotoSection(dl, d);
+  renderMediaSection(dl, d);
 
   if (isAdmin) {
     addRow(dl, d, 'linkGoogle', 'Link Google Maps', 'url', d.linkGoogle, 'Chưa có (đang tự tạo từ tọa độ)');
@@ -1903,6 +2101,11 @@ function renderPanel(d) {
       var rm = el('button', 'btn', 'Xóa tất cả ảnh'); rm.type = 'button';
       rm.addEventListener('click', function () { clearAllPhotos(d); });
       row.appendChild(rm);
+    }
+    if (getPointVideo(d)) {
+      var rmVid = el('button', 'btn', 'Xóa video'); rmVid.type = 'button';
+      rmVid.addEventListener('click', function () { deleteVideo(d); });
+      row.appendChild(rmVid);
     }
     var del = el('button', 'btn danger'); del.type = 'button';
     del.innerHTML = svgIcon(TRASH) + ' Xóa gim';
@@ -1943,12 +2146,15 @@ function onPoints(list) {
       delete markers[id];
       delete editing[id];
       delete galleryExpanded[id];
+      delete addChooserOpen[id];
+      delete videoTrimmingState[id];
       delete activePhotoMenu[id];
+      delete activeVideoMenu[id];
     }
   });
   points.forEach(function (d) {
     if (!markers[d.id]) addMarker(d.id);
-    else if (!editing[d.id]) refresh(d.id);
+    else if (!editing[d.id] && !videoTrimmingState[d.id]) refresh(d.id);
   });
   if (points.length) pulseDone = true;
 
@@ -1970,7 +2176,7 @@ function addPoint(ll) {
     viTri: lat.toFixed(6) + ', ' + lng.toFixed(6),
     lat: lat, lng: lng,
     nenLam: 'Chưa nhập',
-    ngay: todayISO(), anh: '', dsAnh: [], linkGoogle: '',
+    ngay: todayISO(), anh: '', dsAnh: [], videoData: '', linkGoogle: '',
     updatedAt: serverTs()
   }).catch(function (err) { pendingOpen = null; writeError(err); });
 }
@@ -1985,7 +2191,7 @@ function deletePoint(id) {
 }
 
 // =====================================================
-//  ẢNH THAM KHẢO (TỰ NÉN + TỐI ĐA 5 ẢNH / ĐIỂM)
+//  ẢNH THAM KHẢO (TỰ NÉN + TỐI ĐA 5 ẢNH / ĐIỂM) & VIDEO TỰ CẮT NGẮN
 // =====================================================
 function shrinkPhoto(img, maxSide, quality) {
   var s = Math.min(1, maxSide / Math.max(img.width, img.height));
@@ -2011,9 +2217,10 @@ function processPhoto(file, cb) {
   fr.onerror = function () { cb(null); };
   fr.readAsDataURL(file);
 }
+
 $('photoInput').addEventListener('change', function () {
   var file = this.files && this.files[0];
-  var id = photoTarget;
+  var id = mediaTarget;
   var d = id && pointsById[id];
   if (!file || !d) return;
   var currentList = getPointPhotos(d);
@@ -2027,13 +2234,202 @@ $('photoInput').addEventListener('change', function () {
       return;
     }
     var nextList = currentList.concat([url]);
-    var totalChars = nextList.reduce(function (sum, item) { return sum + item.length; }, 0);
-    if (totalChars > MAX_TOTAL_PHOTOS_CHARS) {
-      toast('Tổng dung lượng ảnh của điểm đã chạm giới hạn an toàn của Firestore. Hãy xóa bớt ảnh cũ trước khi thêm.', 4500, 'err');
+    var otherChars = getPointVideo(d) ? getPointVideo(d).length : 0;
+    var totalChars = nextList.reduce(function (sum, item) { return sum + item.length; }, 0) + otherChars;
+    if (totalChars > MAX_TOTAL_MEDIA_CHARS) {
+      toast('Tổng dung lượng ảnh/video của điểm đã chạm giới hạn an toàn của Firestore. Hãy xóa bớt ảnh hoặc video cũ trước khi thêm.', 4500, 'err');
       return;
     }
     galleryExpanded[id] = true;
     patchPoint(id, { dsAnh: nextList, anh: nextList[0] || '' });
+  });
+});
+
+function pickSupportedVideoMime() {
+  if (typeof MediaRecorder === 'undefined') return '';
+  var candidates = [
+    'video/webm;codecs=vp8',
+    'video/webm',
+    'video/mp4'
+  ];
+  for (var i = 0; i < candidates.length; i++) {
+    if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(candidates[i])) {
+      return candidates[i];
+    }
+  }
+  return '';
+}
+
+function trimAndCompressVideo(file, onStatus, done) {
+  if (typeof MediaRecorder === 'undefined' || typeof document.createElement('canvas').captureStream !== 'function') {
+    done(null, 'Trình duyệt này không hỗ trợ tự cắt và nén video trực tiếp.');
+    return;
+  }
+  var mimeType = pickSupportedVideoMime();
+  var objectUrl = URL.createObjectURL(file);
+  var vid = document.createElement('video');
+  vid.muted = true;
+  vid.playsInline = true;
+  vid.preload = 'auto';
+  vid.src = objectUrl;
+
+  var settled = false;
+  var stopTimer = null;
+  var rafId = null;
+
+  function finish(dataUrl, errMsg) {
+    if (settled) return;
+    settled = true;
+    if (stopTimer) clearTimeout(stopTimer);
+    if (rafId) cancelAnimationFrame(rafId);
+    try { vid.pause(); } catch (e) {}
+    try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+    done(dataUrl, errMsg);
+  }
+
+  vid.onerror = function () {
+    finish(null, 'Không mở được file video này để xử lý.');
+  };
+
+  vid.onloadedmetadata = function () {
+    var vw = vid.videoWidth || 320;
+    var vh = vid.videoHeight || 240;
+    var maxW = 320;
+    var scale = Math.min(1, maxW / Math.max(vw, vh));
+    var cw = Math.max(120, Math.round(vw * scale));
+    var ch = Math.max(90, Math.round(vh * scale));
+
+    var canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = ch;
+    var ctx = canvas.getContext('2d');
+
+    var stream;
+    try {
+      stream = canvas.captureStream(15);
+    } catch (e) {
+      finish(null, 'Không thể ghi lại khung hình video trên trình duyệt này.');
+      return;
+    }
+
+    var recorder;
+    try {
+      var opts = { videoBitsPerSecond: 240000 };
+      if (mimeType) opts.mimeType = mimeType;
+      recorder = new MediaRecorder(stream, opts);
+    } catch (e) {
+      try {
+        recorder = new MediaRecorder(stream);
+      } catch (e2) {
+        finish(null, 'Trình duyệt không khởi tạo được bộ nén video.');
+        return;
+      }
+    }
+
+    var chunks = [];
+    recorder.ondataavailable = function (ev) {
+      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+    };
+
+    recorder.onstop = function () {
+      if (rafId) cancelAnimationFrame(rafId);
+      var outMime = (recorder.mimeType || mimeType || 'video/webm').split(';')[0];
+      var blob = new Blob(chunks, { type: outMime });
+      if (!blob.size) {
+        finish(null, 'Không tạo được đoạn video sau khi cắt.');
+        return;
+      }
+      var fr = new FileReader();
+      fr.onload = function () {
+        var dataUrl = String(fr.result || '');
+        if (!/^data:video\//.test(dataUrl)) {
+          finish(null, 'Định dạng video sau khi cắt không hợp lệ.');
+          return;
+        }
+        finish(dataUrl, '');
+      };
+      fr.onerror = function () {
+        finish(null, 'Lỗi đọc dữ liệu video đã cắt.');
+      };
+      fr.readAsDataURL(blob);
+    };
+
+    var dur = (isFinite(vid.duration) && vid.duration > 0) ? vid.duration : MAX_VIDEO_SECONDS;
+    var targetSec = Math.min(MAX_VIDEO_SECONDS, Math.max(1, dur));
+    if (onStatus) {
+      onStatus('Đang tự cắt ngắn video còn tối đa ' + MAX_VIDEO_SECONDS + 's và thu nhỏ dung lượng...');
+    }
+
+    function drawFrame() {
+      if (settled) return;
+      if (!vid.paused && !vid.ended) {
+        ctx.drawImage(vid, 0, 0, cw, ch);
+      }
+      rafId = requestAnimationFrame(drawFrame);
+    }
+
+    recorder.start(300);
+    vid.currentTime = 0;
+    vid.play().then(function () {
+      drawFrame();
+      stopTimer = setTimeout(function () {
+        try { vid.pause(); } catch (e) {}
+        if (recorder && recorder.state !== 'inactive') {
+          try { recorder.stop(); } catch (e) {}
+        }
+      }, targetSec * 1000);
+    }).catch(function () {
+      finish(null, 'Không phát được video để tự cắt trên trình duyệt này.');
+    });
+
+    vid.onended = function () {
+      if (recorder && recorder.state !== 'inactive') {
+        try { recorder.stop(); } catch (e) {}
+      }
+    };
+  };
+}
+
+$('videoInput').addEventListener('change', function () {
+  var file = this.files && this.files[0];
+  var id = mediaTarget;
+  var d = id && pointsById[id];
+  if (!file || !d) return;
+  if (getPointVideo(d)) {
+    toast('Mỗi điểm chỉ hỗ trợ tối đa 1 video.', 3500, 'err');
+    return;
+  }
+
+  videoTrimmingState[id] = 'Đang chuẩn bị tự cắt ngắn video (tối đa ' + MAX_VIDEO_SECONDS + 's)...';
+  galleryExpanded[id] = true;
+  refresh(id);
+
+  trimAndCompressVideo(file, function (statusMsg) {
+    if (pointsById[id]) {
+      videoTrimmingState[id] = statusMsg;
+      refresh(id);
+    }
+  }, function (videoDataUrl, errMsg) {
+    delete videoTrimmingState[id];
+    var cur = pointsById[id];
+    if (!cur) {
+      refresh(id);
+      return;
+    }
+    if (!videoDataUrl) {
+      refresh(id);
+      toast(errMsg || 'Không xử lý được video này.', 4500, 'err');
+      return;
+    }
+    var photoChars = getPointPhotos(cur).reduce(function (s, p) { return s + p.length; }, 0);
+    if (videoDataUrl.length > MAX_VIDEO_DATA_CHARS || (photoChars + videoDataUrl.length) > MAX_TOTAL_MEDIA_CHARS) {
+      refresh(id);
+      toast('Video sau khi cắt vẫn vượt giới hạn ~1 MB cho phép của điểm (hiện ' + Math.round(videoDataUrl.length / 1024) + ' KB). Hãy chọn video ngắn hoặc ít chi tiết hơn.', 5500, 'err');
+      return;
+    }
+    patchPoint(id, { videoData: videoDataUrl });
+    refresh(id);
+    toast('Đã tự cắt gọn và lưu video (tắt tiếng).', 3000, 'info');
   });
 });
 
@@ -2734,7 +3130,7 @@ function startFirebase() {
     currentUser = user;
     var email = ((user && user.email) || '').toLowerCase();
     isAdmin = !!user && user.emailVerified === true && ADMIN_EMAILS.indexOf(email) !== -1;
-    if (!isAdmin) { editing = {}; activePhotoMenu = {}; setPlacing(false); }
+    if (!isAdmin) { editing = {}; addChooserOpen = {}; activePhotoMenu = {}; activeVideoMenu = {}; setPlacing(false); }
     map.closePopup();
     updateAuthUI();
     if (user && !isAdmin) {
