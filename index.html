@@ -18,10 +18,17 @@
     --blue-accent: #1d4ed8;
     --ink: #111827;
     --muted: #4b5563;
+    --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --motion-fast: 220ms;
     --motion-med: 320ms;
   }
-  @media (prefers-reduced-motion: reduce) {
+
+  body,
+  h1, h2, h3, h4, h5, h6,
+  .title, .heading, .header, .popup-title, .card-title, .panel-title,
+  button, input, select, textarea {
+    font-family: var(--font-sans) !important;
+  }  @media (prefers-reduced-motion: reduce) {
     :root { --motion-fast: 0ms; --motion-med: 0ms; }
   }
 
