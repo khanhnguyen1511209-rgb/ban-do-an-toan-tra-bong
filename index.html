@@ -482,172 +482,10 @@
   .two-step-btn.armed-active {
     box-shadow: 0 0 0 3px rgba(220, 38, 38, .35);
   }
-  .two-step-btn.layer-on {
-    border-color: #0f766e;
-    box-shadow: 0 0 0 2px rgba(15, 118, 110, .28);
-  }
   .left-stack {
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-
-  /* Nhãn tên tỉnh trên mảng ranh giới Quảng Ngãi */
-  .qng-area-label {
-    background: rgba(255, 255, 255, .92);
-    border: 1.5px solid #0f766e;
-    border-radius: 999px;
-    color: #14532d;
-    font-family: "Be Vietnam Pro", system-ui, sans-serif;
-    font-size: .84rem;
-    font-weight: 700;
-    letter-spacing: .02em;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 3px 10px rgba(15, 23, 42, .16);
-    white-space: nowrap;
-  }
-
-  /* Cửa sổ Xem khu vực */
-  .area-dlg {
-    width: min(92vw, 440px);
-    padding: 18px;
-    border-color: #99f6e4;
-    background: #ffffff;
-  }
-  .area-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-  .area-head h3 {
-    margin: 0;
-    font-size: 1.08rem;
-    color: #14532d;
-  }
-  .area-sub {
-    margin: 0 0 12px;
-    font-size: .82rem;
-    color: #4b5563;
-    line-height: 1.4;
-  }
-  .area-scope-note {
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: #f0fdf4;
-    border: 1px solid #86efac;
-    color: #14532d;
-    font-size: .78rem;
-    font-weight: 600;
-    margin-bottom: 12px;
-  }
-  .area-group {
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .area-group-title {
-    font-size: .84rem;
-    font-weight: 700;
-    color: #0f172a;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .area-group-tag {
-    font-size: .72rem;
-    font-weight: 600;
-    color: #0f766e;
-    background: #ccfbf1;
-    padding: 2px 8px;
-    border-radius: 999px;
-  }
-  .area-action-btn {
-    width: 100%;
-    min-height: 42px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    border: 1.5px solid #cbd5e1;
-    background: #ffffff;
-    color: #0f172a;
-    font: inherit;
-    font-size: .88rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    cursor: pointer;
-    box-sizing: border-box;
-    transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease;
-  }
-  .area-action-btn:hover {
-    background: #f0fdf4;
-    border-color: #16a34a;
-  }
-  .area-action-btn.active {
-    background: #ecfdf5;
-    border-color: #15803d;
-    color: #14532d;
-  }
-  .area-pill-state {
-    font-size: .74rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #e2e8f0;
-    color: #334155;
-  }
-  .area-action-btn.active .area-pill-state {
-    background: #15803d;
-    color: #ffffff;
-  }
-  .area-level-bar {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .area-level-btn {
-    flex: 1 1 140px;
-    min-height: 36px;
-    padding: 6px 10px;
-    border-radius: 9px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #334155;
-    font: inherit;
-    font-size: .8rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .area-level-btn.active {
-    background: #0f766e;
-    border-color: #0f766e;
-    color: #ffffff;
-  }
-  .area-level-btn:disabled {
-    opacity: .55;
-    cursor: not-allowed;
-  }
-  .area-split-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .area-status {
-    margin: 6px 0 0;
-    font-size: .78rem;
-    color: #334155;
-    min-height: 1.2em;
   }
 
   /* Cụm bên phải: layer + công cụ admin thu gọn */
@@ -1393,60 +1231,6 @@
 <input type="file" id="photoInput" accept="image/*" hidden>
 <input type="file" id="videoInput" accept="video/*" hidden>
 
-<dialog id="areaDlg" class="area-dlg" aria-labelledby="areaTitle">
-  <div class="area-head">
-    <h3 id="areaTitle">Xem khu vực &amp; ranh giới</h3>
-    <button type="button" class="btn" id="areaCloseTop" aria-label="Đóng cửa sổ khu vực">Đóng</button>
-  </div>
-  <p class="area-sub">Chọn chế độ hiển thị ranh giới cho tỉnh Quảng Ngãi. Hiện tại dữ liệu ranh giới chính xác chỉ áp dụng riêng cho tỉnh Quảng Ngãi.</p>
-  <div class="area-scope-note">Đang áp dụng cho <strong>tỉnh Quảng Ngãi</strong> (các cấp hành chính nhỏ hơn sẽ bổ sung sau).</div>
-
-  <div class="area-group">
-    <div class="area-group-title">
-      <span>1. Chỉ đường viền ranh giới</span>
-      <span class="area-group-tag">Không tô mảng</span>
-    </div>
-    <button type="button" class="area-action-btn" id="areaOutlineBtn" aria-pressed="false">
-      <span>Hiện ranh giới tỉnh</span>
-      <span class="area-pill-state" id="areaOutlineBadge">Tắt</span>
-    </button>
-  </div>
-
-  <div class="area-group">
-    <div class="area-group-title">
-      <span>2. Mảng ranh giới theo cấp</span>
-      <span class="area-group-tag">Tô nhạt + tên tỉnh</span>
-    </div>
-    <button type="button" class="area-action-btn" id="areaFillBtn" aria-pressed="false">
-      <span>Hiện mảng ranh giới</span>
-      <span class="area-pill-state" id="areaFillBadge">Tắt</span>
-    </button>
-    <div class="area-level-bar" role="group" aria-label="Chọn cấp ranh giới">
-      <button type="button" class="area-level-btn active" id="areaLevelProvince" aria-pressed="true">Cấp tỉnh: Quảng Ngãi</button>
-      <button type="button" class="area-level-btn" id="areaLevelSub" disabled title="Chưa có ranh giới cấp nhỏ hơn">Cấp nhỏ hơn (sắp có)</button>
-    </div>
-  </div>
-
-  <div class="area-group">
-    <div class="area-group-title">
-      <span>3. Phân mảnh &amp; chia ranh giới</span>
-      <span class="area-group-tag">Riêng Quảng Ngãi</span>
-    </div>
-    <div class="area-split-row">
-      <button type="button" class="area-action-btn" id="areaDivideBtn" aria-pressed="false">
-        <span>Chia ranh giới</span>
-        <span class="area-pill-state" id="areaDivideBadge">Tắt</span>
-      </button>
-      <button type="button" class="area-action-btn" id="areaFragmentBtn" aria-pressed="false">
-        <span>Phân mảnh</span>
-        <span class="area-pill-state" id="areaFragmentBadge">Tắt</span>
-      </button>
-    </div>
-  </div>
-
-  <p id="areaStatusMsg" class="area-status" role="status" aria-live="polite"></p>
-</dialog>
-
 <dialog id="photoViewerDlg" class="photo-viewer-dlg" aria-labelledby="pvTitle">
   <div class="photo-viewer-top">
     <span id="pvTitle" class="photo-viewer-title">Xem minh họa</span>
@@ -1563,7 +1347,6 @@ var ADMIN_CONTACTS = [
   { phone: '0399192627', label: '0399 192 627' }
 ];
 var OFFICIAL_URL = '';
-var QNG_BOUNDARY_URL = './quangngai1.geojson';
 
 var MAX_PHOTOS_PER_POINT = 5;
 var MAX_SINGLE_PHOTO_CHARS = 180000;
@@ -1817,18 +1600,6 @@ function writeError(err) {
 var map = L.map('map', { attributionControl: false }).setView([15.27, 108.45], 12);
 L.control.attribution({ prefix: false }).addTo(map);
 
-map.createPane('qngFillPane');
-map.getPane('qngFillPane').style.zIndex = 360;
-map.getPane('qngFillPane').style.pointerEvents = 'none';
-
-map.createPane('qngOutlinePane');
-map.getPane('qngOutlinePane').style.zIndex = 390;
-map.getPane('qngOutlinePane').style.pointerEvents = 'none';
-
-map.createPane('qngSplitPane');
-map.getPane('qngSplitPane').style.zIndex = 405;
-map.getPane('qngSplitPane').style.pointerEvents = 'none';
-
 var esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
   maxZoom: 19,
   attribution: 'Esri, HERE, Garmin, OpenStreetMap contributors'
@@ -1864,273 +1635,6 @@ map.on('zoomend', function () {
     map.removeLayer(sat); esriStreet.addTo(map); autoSwitched = false;
   }
 });
-
-// =====================================================
-//  RANH GIỚI & PHÂN MẢNH QUẢNG NGÃI (./quangngai1.geojson)
-// =====================================================
-var qngGeoData = null;
-var qngGeoPromise = null;
-var areaCtlBtn = null;
-
-var areaLayersState = {
-  outline: false,
-  fill: false,
-  divide: false,
-  fragment: false
-};
-
-var qngOutlineLayer = null;
-var qngFillLayer = null;
-var qngDivideLayer = null;
-var qngFragmentLayer = null;
-var qngTitleMarker = null;
-
-function setAreaMsg(text) {
-  var node = $('areaStatusMsg');
-  if (node) node.textContent = text || '';
-}
-
-function loadQngBoundary(onDone) {
-  if (qngGeoData) {
-    onDone(null, qngGeoData);
-    return;
-  }
-  if (!qngGeoPromise) {
-    setAreaMsg('Đang tải dữ liệu ranh giới tỉnh Quảng Ngãi...');
-    qngGeoPromise = fetch(QNG_BOUNDARY_URL, { cache: 'default' })
-      .then(function (resp) {
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        return resp.json();
-      })
-      .then(function (data) {
-        if (!data || (!data.type && !data.geometry && !data.features)) {
-          throw new Error('GeoJSON không hợp lệ');
-        }
-        qngGeoData = data;
-        qngGeoPromise = null;
-        return data;
-      })
-      .catch(function (err) {
-        qngGeoPromise = null;
-        throw err;
-      });
-  }
-  qngGeoPromise.then(function (data) {
-    onDone(null, data);
-  }).catch(function (err) {
-    onDone(err, null);
-  });
-}
-
-function updateAreaControlsUI() {
-  var hasAny = !!(areaLayersState.outline || areaLayersState.fill || areaLayersState.divide || areaLayersState.fragment);
-  if (areaCtlBtn) {
-    areaCtlBtn.classList.toggle('layer-on', hasAny);
-  }
-  $('areaOutlineBtn').classList.toggle('active', areaLayersState.outline);
-  $('areaOutlineBtn').setAttribute('aria-pressed', areaLayersState.outline ? 'true' : 'false');
-  $('areaOutlineBadge').textContent = areaLayersState.outline ? 'Bật' : 'Tắt';
-
-  $('areaFillBtn').classList.toggle('active', areaLayersState.fill);
-  $('areaFillBtn').setAttribute('aria-pressed', areaLayersState.fill ? 'true' : 'false');
-  $('areaFillBadge').textContent = areaLayersState.fill ? 'Bật' : 'Tắt';
-
-  $('areaDivideBtn').classList.toggle('active', areaLayersState.divide);
-  $('areaDivideBtn').setAttribute('aria-pressed', areaLayersState.divide ? 'true' : 'false');
-  $('areaDivideBadge').textContent = areaLayersState.divide ? 'Bật' : 'Tắt';
-
-  $('areaFragmentBtn').classList.toggle('active', areaLayersState.fragment);
-  $('areaFragmentBtn').setAttribute('aria-pressed', areaLayersState.fragment ? 'true' : 'false');
-  $('areaFragmentBadge').textContent = areaLayersState.fragment ? 'Bật' : 'Tắt';
-}
-
-function clearQngLayers() {
-  if (qngOutlineLayer) { map.removeLayer(qngOutlineLayer); qngOutlineLayer = null; }
-  if (qngFillLayer) { map.removeLayer(qngFillLayer); qngFillLayer = null; }
-  if (qngDivideLayer) { map.removeLayer(qngDivideLayer); qngDivideLayer = null; }
-  if (qngFragmentLayer) { map.removeLayer(qngFragmentLayer); qngFragmentLayer = null; }
-  if (qngTitleMarker) { map.removeLayer(qngTitleMarker); qngTitleMarker = null; }
-}
-
-function buildQngSubLayers(geojson) {
-  var divideGrp = L.layerGroup([], { pane: 'qngSplitPane' });
-  var fragGrp = L.layerGroup([], { pane: 'qngFillPane' });
-
-  var bounds = L.geoJSON(geojson).getBounds();
-  if (!bounds || !bounds.isValid()) {
-    return { divideGrp: divideGrp, fragGrp: fragGrp, bounds: null };
-  }
-
-  var south = bounds.getSouth(), north = bounds.getNorth();
-  var west = bounds.getWest(), east = bounds.getEast();
-  var midLat = (south + north) / 2;
-  var midLng = (west + east) / 2;
-
-  L.polyline([[midLat, west], [midLat, east]], {
-    pane: 'qngSplitPane',
-    color: '#b45309',
-    weight: 2.2,
-    dashArray: '7 6',
-    opacity: 0.92,
-    interactive: false
-  }).addTo(divideGrp);
-
-  L.polyline([[south, midLng], [north, midLng]], {
-    pane: 'qngSplitPane',
-    color: '#b45309',
-    weight: 2.2,
-    dashArray: '7 6',
-    opacity: 0.92,
-    interactive: false
-  }).addTo(divideGrp);
-
-  var tones = ['#16a34a', '#0284c7', '#d97706', '#0d9488'];
-  var cells = [
-    [[south, west], [midLat, midLng]],
-    [[south, midLng], [midLat, east]],
-    [[midLat, west], [north, midLng]],
-    [[midLat, midLng], [north, east]]
-  ];
-  cells.forEach(function (cell, idx) {
-    var col = tones[idx % tones.length];
-    L.rectangle(cell, {
-      pane: 'qngFillPane',
-      color: col,
-      weight: 1,
-      opacity: 0.45,
-      fillColor: col,
-      fillOpacity: 0.11,
-      interactive: false
-    }).addTo(fragGrp);
-  });
-
-  return { divideGrp: divideGrp, fragGrp: fragGrp, bounds: bounds };
-}
-
-function drawQngLayers(geojson, shouldFit) {
-  clearQngLayers();
-  var bounds = L.geoJSON(geojson).getBounds();
-
-  if (areaLayersState.outline) {
-    qngOutlineLayer = L.geoJSON(geojson, {
-      pane: 'qngOutlinePane',
-      interactive: false,
-      style: function () {
-        return {
-          color: '#0f766e',
-          weight: 3.2,
-          opacity: 0.96,
-          fill: false,
-          fillOpacity: 0,
-          lineJoin: 'round',
-          lineCap: 'round'
-        };
-      }
-    }).addTo(map);
-  }
-
-  if (areaLayersState.fill) {
-    qngFillLayer = L.geoJSON(geojson, {
-      pane: 'qngFillPane',
-      interactive: false,
-      style: function () {
-        return {
-          stroke: false,
-          fill: true,
-          fillColor: '#16a34a',
-          fillOpacity: 0.16
-        };
-      }
-    }).addTo(map);
-
-    if (bounds && bounds.isValid()) {
-      qngTitleMarker = L.marker(bounds.getCenter(), {
-        interactive: false,
-        keyboard: false,
-        icon: L.divIcon({
-          className: 'qng-area-label',
-          html: 'Quảng Ngãi',
-          iconSize: [130, 26],
-          iconAnchor: [65, 13]
-        })
-      }).addTo(map);
-    }
-  }
-
-  if (areaLayersState.divide || areaLayersState.fragment) {
-    var built = buildQngSubLayers(geojson);
-    if (areaLayersState.divide) qngDivideLayer = built.divideGrp.addTo(map);
-    if (areaLayersState.fragment) qngFragmentLayer = built.fragGrp.addTo(map);
-  }
-
-  if (shouldFit && bounds && bounds.isValid()) {
-    map.fitBounds(bounds, { padding: [28, 28], maxZoom: 12 });
-  }
-}
-
-function applyAreaLayers(shouldFit) {
-  updateAreaControlsUI();
-  var active = areaLayersState.outline || areaLayersState.fill || areaLayersState.divide || areaLayersState.fragment;
-  if (!active) {
-    clearQngLayers();
-    setAreaMsg('Đã tắt các lớp ranh giới Quảng Ngãi.');
-    return;
-  }
-
-  loadQngBoundary(function (err, geojson) {
-    if (err || !geojson) {
-      console.error(err);
-      setAreaMsg('Không tải được ./quangngai1.geojson. Hãy kiểm tra file đã đặt cùng thư mục với index.html chưa.');
-      toast('Không tải được file ranh giới quangngai1.geojson.', 4000, 'err');
-      return;
-    }
-    drawQngLayers(geojson, !!shouldFit);
-    var labels = [];
-    if (areaLayersState.outline) labels.push('viền tỉnh Quảng Ngãi');
-    if (areaLayersState.fill) labels.push('mảng cấp tỉnh (Quảng Ngãi)');
-    if (areaLayersState.divide) labels.push('chia ranh giới');
-    if (areaLayersState.fragment) labels.push('phân mảnh');
-    setAreaMsg('Đang bật: ' + labels.join(' · ') + '.');
-  });
-}
-
-(function initAreaDialog() {
-  $('areaOutlineBtn').addEventListener('click', function () {
-    var next = !areaLayersState.outline;
-    areaLayersState.outline = next;
-    applyAreaLayers(next);
-  });
-
-  $('areaFillBtn').addEventListener('click', function () {
-    var next = !areaLayersState.fill;
-    areaLayersState.fill = next;
-    applyAreaLayers(next);
-  });
-
-  $('areaDivideBtn').addEventListener('click', function () {
-    var next = !areaLayersState.divide;
-    areaLayersState.divide = next;
-    applyAreaLayers(next);
-  });
-
-  $('areaFragmentBtn').addEventListener('click', function () {
-    var next = !areaLayersState.fragment;
-    areaLayersState.fragment = next;
-    applyAreaLayers(next);
-  });
-
-  $('areaLevelSub').addEventListener('click', function () {
-    toast('Hiện chỉ có dữ liệu ranh giới chính xác riêng của tỉnh Quảng Ngãi; các cấp nhỏ hơn sẽ bổ sung sau.', 3500, 'info');
-  });
-
-  $('areaCloseTop').addEventListener('click', function () {
-    $('areaDlg').close();
-  });
-
-  $('areaDlg').addEventListener('click', function (ev) {
-    if (ev.target === this) this.close();
-  });
-})();
 
 // =====================================================
 //  KHUNG XEM PHÓNG TO ẢNH (ZOOM VÀO / ZOOM RA) & VIDEO (TẮT TIẾNG) + DẤU X
@@ -3119,7 +2623,6 @@ function makeTwoStepBtn(labelText, iconSvg, onRun, ariaLabel) {
 
 var ICON_LOC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/></svg>';
 var ICON_RADAR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="12" x2="18.5" y2="5.5"/></svg>';
-var ICON_AREA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>';
 var ICON_REPORT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
 var ICON_QUICK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 var ICON_COORD = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>';
@@ -3141,19 +2644,12 @@ var LeftCtl = L.Control.extend({
       radar();
     }, 'Rà soát điểm nguy hiểm gần nhất');
 
-    var bArea = makeTwoStepBtn('Xem khu vực', ICON_AREA, function () {
-      updateAreaControlsUI();
-      $('areaDlg').showModal();
-    }, 'Xem khu vực');
-    areaCtlBtn = bArea;
-
     var bReport = makeTwoStepBtn('Báo cáo', ICON_REPORT, function () {
       openReportDialog();
     }, 'Mở cửa sổ báo cáo điểm nguy hiểm');
 
     wrap.appendChild(bLoc);
     wrap.appendChild(bRadar);
-    wrap.appendChild(bArea);
     wrap.appendChild(bReport);
     return wrap;
   }
