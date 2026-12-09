@@ -677,10 +677,9 @@
     gap: 4px;
   }
   .panel dl { margin: 0; }
-  .panel dt { font-weight: 700; margin-top: 8px; display: flex; align-items: center; gap: 2px; }
+  .panel dt { font-weight: 700; margin-top: 8px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .panel dd { margin: 0; word-break: break-word; white-space: pre-wrap; }
   .panel dd.empty { color: #6b7280; font-style: italic; }
-  .panel img { max-width: 100%; max-height: calc(200px * var(--ui-scale)); border-radius: 6px; display: block; }
   .panel .lock { font-weight: 400; color: #6b7280; font-size: .75em; }
   .panel .btn { font-size: calc(.82rem * var(--ui-scale)); }
   .icon-btn {
@@ -698,6 +697,191 @@
   }
   .icon-btn svg { width: calc(16px * var(--ui-scale)); height: calc(16px * var(--ui-scale)); }
   .icon-btn:hover { background: #e5e7eb; }
+
+  /* Ảnh tham khảo: thu gọn mặc định thành nút bấm "Xem tham khảo" + dấu "+" cho admin */
+  .ref-media-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ref-toggle-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font: inherit;
+    font-size: calc(.78rem * var(--ui-scale));
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ref-toggle-link:hover { background: #dbeafe; }
+  .add-photo-plus-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(26px * var(--ui-scale));
+    height: calc(26px * var(--ui-scale));
+    border-radius: 999px;
+    border: 1.5px solid #15803d;
+    background: #dcfce7;
+    color: #14532d;
+    font-size: calc(1rem * var(--ui-scale));
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .add-photo-plus-btn:hover { background: #bbf7d0; }
+
+  .gallery-strip {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 6px 2px 8px;
+    margin-top: 4px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  .gallery-item {
+    position: relative;
+    flex: 0 0 auto;
+    width: calc(112px * var(--ui-scale));
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: #f9fafb;
+    padding: 4px;
+    box-sizing: border-box;
+    scroll-snap-align: start;
+  }
+  .gallery-thumb-btn {
+    display: block;
+    width: 100%;
+    height: calc(82px * var(--ui-scale));
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #e5e7eb;
+    cursor: pointer;
+  }
+  .gallery-thumb-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .gallery-caption {
+    margin-top: 4px;
+    font-size: calc(.7rem * var(--ui-scale));
+    color: #4b5563;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gallery-menu {
+    display: flex;
+    gap: 4px;
+    margin-top: 5px;
+    justify-content: space-between;
+  }
+  .gallery-act-btn {
+    flex: 1;
+    padding: 4px 5px;
+    border-radius: 5px;
+    border: 1px solid #9ca3af;
+    background: #ffffff;
+    color: #111827;
+    font: inherit;
+    font-size: calc(.72rem * var(--ui-scale));
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .gallery-act-btn.view { border-color: #1d4ed8; color: #1d4ed8; background: #eff6ff; }
+  .gallery-act-btn.del { border-color: #b91c1c; color: #991b1b; background: #fef2f2; }
+
+  /* Khung xem phóng to ảnh có zoom vào / zoom ra */
+  .photo-viewer-dlg {
+    width: min(94vw, 680px);
+    max-width: 94vw;
+    padding: 14px;
+    background: #0f172a;
+    color: #f8fafc;
+    border-color: #334155;
+  }
+  .photo-viewer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .photo-viewer-title {
+    font-size: .88rem;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .photo-viewer-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pv-btn {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pv-btn:hover { background: #334155; }
+  .pv-close-btn {
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 8px;
+    border: 1px solid #f87171;
+    background: #991b1b;
+    color: #ffffff;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .pv-close-btn:hover { background: #b91c1c; }
+  .photo-viewer-stage {
+    width: 100%;
+    height: min(64vh, 460px);
+    overflow: auto;
+    border-radius: 10px;
+    background: #020617;
+    border: 1px solid #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+  .photo-viewer-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+    transform-origin: center center;
+    transition: transform 150ms ease;
+    user-select: none;
+  }
+
   .editor { display: flex; flex-wrap: wrap; gap: 6px; }
   .editor input, .editor textarea {
     flex: 1 1 100%;
@@ -750,17 +934,152 @@
     color: #4b5563;
   }
 
-  dialog { border: 1px solid #9ca3af; border-radius: 10px; padding: 16px; max-width: min(92vw, 460px); font-size: .9rem; }
-  dialog::backdrop { background: rgba(0, 0, 0, .4); }
-  dialog h3 { margin: 0 0 8px; font-size: 1rem; }
+  dialog { border: 1px solid #9ca3af; border-radius: 14px; padding: 16px; max-width: min(92vw, 460px); font-size: .9rem; box-shadow: 0 14px 32px rgba(15, 23, 42, .24); }
+  dialog::backdrop { background: rgba(15, 23, 42, .45); }
+  dialog h3 { margin: 0 0 8px; font-size: 1.05rem; }
   dialog input[type=text] { width: 100%; box-sizing: border-box; font: inherit; padding: 6px 8px; border: 1px solid #9ca3af; border-radius: 6px; }
   dialog .hint { color: #4b5563; font-size: .8rem; margin: 6px 0; }
   dialog .err { color: #b91c1c; font-size: .85rem; min-height: 1.2em; margin: 4px 0; }
-  dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
   .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; }
   .stepper { display: inline-flex; align-items: center; gap: 8px; }
   .stepper .btn { min-width: 36px; font-size: 1.1rem; line-height: 1; padding: 6px 0; }
   .stepper output { min-width: 56px; text-align: center; font-weight: 600; }
+
+  /* Hộp thoại Báo cáo */
+  .report-dlg { width: min(92vw, 430px); padding: 18px; }
+  .report-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .report-head h3 { margin: 0; font-size: 1.08rem; color: #14532d; }
+  .report-sub { margin: 0 0 14px; font-size: .82rem; color: #4b5563; line-height: 1.4; }
+  .report-choices { display: flex; flex-direction: column; gap: 10px; }
+  .report-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    min-height: 54px;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease, transform var(--motion-fast) ease;
+  }
+  .report-option:hover { background: #f0fdf4; border-color: #16a34a; }
+  .report-option.active { background: #ecfdf5; border-color: #15803d; box-shadow: 0 3px 10px rgba(21, 128, 61, .14); }
+  .report-opt-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.15rem;
+  }
+  .report-opt-ico.quick { background: #dbeafe; color: #1d4ed8; }
+  .report-opt-ico.admin { background: #dcfce7; color: #15803d; }
+  .report-opt-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .report-opt-title { font-size: .92rem; font-weight: 700; color: #111827; }
+  .report-opt-desc { font-size: .78rem; color: #4b5563; }
+
+  .admin-contact-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .admin-contact-note {
+    margin: 0;
+    font-size: .79rem;
+    color: #14532d;
+    font-weight: 600;
+  }
+  .contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .phone-copy-btn {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px dashed #64748b;
+    background: #f8fafc;
+    color: #0f172a;
+    font: inherit;
+    font-size: .92rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease;
+  }
+  .phone-copy-btn:hover { background: #eff6ff; border-color: #1d4ed8; }
+  .phone-copy-tag {
+    font-size: .72rem;
+    font-weight: 600;
+    color: #1d4ed8;
+    background: #dbeafe;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .phone-copy-btn.copied .phone-copy-tag {
+    color: #166534;
+    background: #dcfce7;
+  }
+  .zalo-btn {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: #0068ff;
+    color: #ffffff !important;
+    text-decoration: none;
+    font-size: .84rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 104, 255, .28);
+  }
+  .zalo-btn:hover { background: #0054cc; }
+  .zalo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #0068ff;
+    font-weight: 800;
+    font-size: .74rem;
+  }
 </style>
 </head>
 <body>
@@ -856,6 +1175,52 @@
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
 
+<dialog id="photoViewerDlg" class="photo-viewer-dlg" aria-labelledby="pvTitle">
+  <div class="photo-viewer-top">
+    <span id="pvTitle" class="photo-viewer-title">Xem ảnh tham khảo</span>
+    <div class="photo-viewer-controls">
+      <button type="button" id="pvZoomOut" class="pv-btn" aria-label="Thu nhỏ ảnh">−</button>
+      <button type="button" id="pvZoomReset" class="pv-btn" aria-label="Đặt lại tỉ lệ 100%">100%</button>
+      <button type="button" id="pvZoomIn" class="pv-btn" aria-label="Phóng to ảnh">+</button>
+      <button type="button" id="pvClose" class="pv-close-btn" aria-label="Đóng khung xem ảnh">×</button>
+    </div>
+  </div>
+  <div id="pvStage" class="photo-viewer-stage">
+    <img id="pvImg" class="photo-viewer-img" alt="">
+  </div>
+</dialog>
+
+<dialog id="reportDlg" class="report-dlg" aria-labelledby="reportTitle">
+  <div class="report-head">
+    <h3 id="reportTitle">Báo cáo điểm nguy hiểm</h3>
+    <button type="button" class="btn" id="reportCloseTop" aria-label="Đóng cửa sổ báo cáo">Đóng</button>
+  </div>
+  <p class="report-sub">Chọn hình thức báo cáo phù hợp để gửi thông tin sạt lở, ngập lụt hoặc nước dâng trên đường đến trường.</p>
+
+  <div class="report-choices">
+    <button type="button" class="report-option" id="reportQuickBtn">
+      <span class="report-opt-ico quick" aria-hidden="true">📝</span>
+      <span class="report-opt-text">
+        <span class="report-opt-title">Báo cáo nhanh</span>
+        <span class="report-opt-desc">Mở biểu mẫu Google Form để gửi vị trí và mô tả điểm nguy hiểm</span>
+      </span>
+    </button>
+
+    <button type="button" class="report-option" id="reportAdminToggleBtn" aria-expanded="false">
+      <span class="report-opt-ico admin" aria-hidden="true">📞</span>
+      <span class="report-opt-text">
+        <span class="report-opt-title">Báo cáo đến admin</span>
+        <span class="report-opt-desc">Xem số điện thoại và mở nhanh Zalo của quản trị viên</span>
+      </span>
+    </button>
+  </div>
+
+  <div id="adminContactBox" class="admin-contact-box" hidden>
+    <p class="admin-contact-note">Bấm vào số điện thoại để sao chép, hoặc bấm nút Zalo bên cạnh để mở trang liên hệ:</p>
+    <div id="adminContactList"></div>
+  </div>
+</dialog>
+
 <dialog id="coordDlg" aria-labelledby="coordTitle">
   <h3 id="coordTitle">Thêm gim bằng tọa độ</h3>
   <label for="coordInput">Dán tọa độ copy từ Google Maps:</label>
@@ -920,7 +1285,15 @@ var ADMIN_EMAILS = [
 
 var AUTO_ZOOM = 18;
 var REPORT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfLLPgQqs9jbSnQFiacrKb3VOltVoxO8GEcbrDdI7erdlZwSw/viewform';
+var ADMIN_CONTACTS = [
+  { phone: '0343285608', label: '0343 285 608' },
+  { phone: '0399192627', label: '0399 192 627' }
+];
 var OFFICIAL_URL = '';
+
+var MAX_PHOTOS_PER_POINT = 5;
+var MAX_SINGLE_PHOTO_CHARS = 180000;
+var MAX_TOTAL_PHOTOS_CHARS = 680000; // giữ tổng dung lượng ảnh trên 1 điểm an toàn dưới trần 1 MB của Firestore
 
 var SAFETY_TIPS = [
   "Không lội qua suối, ngầm tràn hoặc đường ngập khi nước chảy xiết.",
@@ -947,15 +1320,15 @@ var SEED = [
   { id: 'mau_1', viTri: '15°16\'21.9"N 108°25\'52.0"E', lat: dms(15, 16, 21.9), lng: dms(108, 25, 52.0),
     loai: 'Nước dâng + ngập lụt',
     nenLam: 'Không lội qua đoạn ngập. Dừng lại, quay đầu, tìm nơi cao ráo và báo cho gia đình hoặc thầy cô.',
-    ngay: '2026-12-07', anh: '', linkGoogle: 'https://maps.app.goo.gl/HEkFaNKX9QVMPgaVA' },
+    ngay: '2026-12-07', anh: '', dsAnh: [], linkGoogle: 'https://maps.app.goo.gl/HEkFaNKX9QVMPgaVA' },
   { id: 'mau_2', viTri: '15°16\'04.8"N 108°27\'52.3"E', lat: dms(15, 16, 4.8), lng: dms(108, 27, 52.3),
     loai: 'Ngập lụt',
     nenLam: 'Không lội qua đoạn ngập. Dừng lại, quay đầu, chờ nước rút và báo cho gia đình hoặc thầy cô.',
-    ngay: '2026-12-07', anh: '', linkGoogle: 'https://maps.app.goo.gl/ptSuj9kwo1CsZXxWA' },
+    ngay: '2026-12-07', anh: '', dsAnh: [], linkGoogle: 'https://maps.app.goo.gl/ptSuj9kwo1CsZXxWA' },
   { id: 'mau_3', viTri: '15°16\'14.9"N 108°27\'12.6"E', lat: dms(15, 16, 14.9), lng: dms(108, 27, 12.6),
     loai: 'Ngập lụt',
     nenLam: 'Không lội qua đoạn ngập. Dừng lại, quay đầu, chờ nước rút và báo cho gia đình hoặc thầy cô.',
-    ngay: '2026-12-07', anh: '', linkGoogle: 'https://maps.app.goo.gl/w76hPxMFDb3mfd8G9' }
+    ngay: '2026-12-07', anh: '', dsAnh: [], linkGoogle: 'https://maps.app.goo.gl/w76hPxMFDb3mfd8G9' }
 ];
 
 // =====================================================
@@ -1004,6 +1377,34 @@ function toast(msg, ms, kind) {
   toastTimer = setTimeout(function () { t.hidden = true; }, ms || 3000);
 }
 
+function copyText(txt, onDone) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () {
+      if (onDone) onDone(true);
+    }).catch(function () {
+      fallbackCopy(txt, onDone);
+    });
+  } else {
+    fallbackCopy(txt, onDone);
+  }
+}
+function fallbackCopy(txt, onDone) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (onDone) onDone(!!ok);
+  } catch (e) {
+    if (onDone) onDone(false);
+  }
+}
+
 var refTimer;
 function showRefNotice() {
   var b = $('refBanner');
@@ -1014,6 +1415,21 @@ function showRefNotice() {
 
 function prefersReducedMotion() {
   return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function getPointPhotos(d) {
+  var list = [];
+  if (Array.isArray(d.dsAnh)) {
+    d.dsAnh.forEach(function (u) {
+      var s = safeImg(u);
+      if (s && list.length < MAX_PHOTOS_PER_POINT) list.push(s);
+    });
+  }
+  var legacy = safeImg(d.anh);
+  if (legacy && list.indexOf(legacy) === -1 && list.length < MAX_PHOTOS_PER_POINT) {
+    list.unshift(legacy);
+  }
+  return list;
 }
 
 function parseCoord(s) {
@@ -1072,6 +1488,8 @@ var points = [];
 var pointsById = {};
 var markers = {};
 var editing = {};
+var galleryExpanded = {}; // id điểm -> true/false (mặc định thu gọn)
+var activePhotoMenu = {}; // id điểm -> index ảnh đang mở lựa chọn Xem/Xóa (hoặc 'all')
 var pendingOpen = null;
 var fitted = false;
 var pulseDone = false;
@@ -1152,6 +1570,48 @@ map.on('zoomend', function () {
 });
 
 // =====================================================
+//  KHUNG XEM PHÓNG TO ẢNH (ZOOM VÀO / ZOOM RA + DẤU X)
+// =====================================================
+var pvZoom = 1;
+function applyPhotoZoom() {
+  var img = $('pvImg');
+  img.style.transform = 'scale(' + pvZoom.toFixed(2) + ')';
+  $('pvZoomReset').textContent = Math.round(pvZoom * 100) + '%';
+}
+function openPhotoViewer(src, titleText) {
+  var clean = safeImg(src);
+  if (!clean) return;
+  pvZoom = 1;
+  $('pvTitle').textContent = titleText || 'Xem ảnh tham khảo';
+  $('pvImg').src = clean;
+  $('pvImg').alt = titleText || 'Ảnh tham khảo';
+  $('pvStage').scrollTop = 0;
+  $('pvStage').scrollLeft = 0;
+  applyPhotoZoom();
+  $('photoViewerDlg').showModal();
+}
+(function initPhotoViewer() {
+  $('pvZoomIn').addEventListener('click', function () {
+    pvZoom = Math.min(3, Math.round((pvZoom + 0.25) * 100) / 100);
+    applyPhotoZoom();
+  });
+  $('pvZoomOut').addEventListener('click', function () {
+    pvZoom = Math.max(0.5, Math.round((pvZoom - 0.25) * 100) / 100);
+    applyPhotoZoom();
+  });
+  $('pvZoomReset').addEventListener('click', function () {
+    pvZoom = 1;
+    applyPhotoZoom();
+  });
+  $('pvClose').addEventListener('click', function () {
+    $('photoViewerDlg').close();
+  });
+  $('photoViewerDlg').addEventListener('click', function (ev) {
+    if (ev.target === this) this.close();
+  });
+})();
+
+// =====================================================
 //  GHIM ĐỎ + BẢNG THÔNG TIN
 // =====================================================
 var PENCIL = 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z';
@@ -1202,6 +1662,23 @@ function patchPoint(id, patch) {
   if (!isAdmin || !db) return Promise.resolve();
   patch.updatedAt = serverTs();
   return db.collection('diem').doc(id).update(patch).catch(writeError);
+}
+
+function deletePhotoAt(d, idx) {
+  var list = getPointPhotos(d);
+  if (idx < 0 || idx >= list.length) return;
+  list.splice(idx, 1);
+  delete activePhotoMenu[d.id];
+  patchPoint(d.id, { dsAnh: list, anh: list[0] || '' });
+  refresh(d.id);
+  toast('Đã xóa ảnh.', 2500, 'info');
+}
+
+function clearAllPhotos(d) {
+  delete activePhotoMenu[d.id];
+  patchPoint(d.id, { dsAnh: [], anh: '' });
+  refresh(d.id);
+  toast('Đã xóa toàn bộ ảnh của điểm.', 2500, 'info');
 }
 
 function editor(d, field, type, label) {
@@ -1285,6 +1762,104 @@ function streetViewControl(d) {
   return wrap;
 }
 
+function renderPhotoSection(dl, d) {
+  var photos = getPointPhotos(d);
+  var isExpanded = !!galleryExpanded[d.id];
+
+  var dtImg = el('dt');
+  var headWrap = el('span', 'ref-media-head');
+  headWrap.appendChild(document.createTextNode('Ảnh tham khảo'));
+
+  var toggleBtn = el('button', 'ref-toggle-link', isExpanded ? '(Thu gọn)' : '(Xem tham khảo)');
+  toggleBtn.type = 'button';
+  toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+  toggleBtn.addEventListener('click', function () {
+    galleryExpanded[d.id] = !isExpanded;
+    refresh(d.id);
+  });
+  headWrap.appendChild(toggleBtn);
+
+  if (isAdmin && photos.length < MAX_PHOTOS_PER_POINT) {
+    var plusBtn = el('button', 'add-photo-plus-btn', '+');
+    plusBtn.type = 'button';
+    plusBtn.title = 'Thêm ảnh (' + photos.length + '/' + MAX_PHOTOS_PER_POINT + ')';
+    plusBtn.setAttribute('aria-label', 'Thêm ảnh tham khảo');
+    plusBtn.addEventListener('click', function () {
+      galleryExpanded[d.id] = true;
+      photoTarget = d.id;
+      $('photoInput').value = '';
+      $('photoInput').click();
+    });
+    headWrap.appendChild(plusBtn);
+  }
+  dtImg.appendChild(headWrap);
+  dl.appendChild(dtImg);
+
+  var ddImg = el('dd');
+  if (!isExpanded) {
+    ddImg.textContent = photos.length ? ('Đã có ' + photos.length + ' ảnh (bấm Xem tham khảo để mở)') : 'Chưa mở xem';
+    ddImg.className = 'empty';
+    dl.appendChild(ddImg);
+    return;
+  }
+
+  if (!photos.length) {
+    ddImg.textContent = 'Trống';
+    ddImg.className = 'empty';
+    dl.appendChild(ddImg);
+    return;
+  }
+
+  var strip = el('div', 'gallery-strip');
+  photos.forEach(function (src, idx) {
+    var item = el('div', 'gallery-item');
+    var thumbBtn = el('button', 'gallery-thumb-btn');
+    thumbBtn.type = 'button';
+    thumbBtn.setAttribute('aria-label', 'Ảnh ' + (idx + 1) + ' của ' + (d.loai || 'điểm'));
+
+    var img = el('img');
+    img.src = src;
+    img.alt = 'Ảnh ' + (idx + 1) + ': ' + (d.loai || '');
+    thumbBtn.appendChild(img);
+
+    thumbBtn.addEventListener('click', function () {
+      if (isAdmin) {
+        activePhotoMenu[d.id] = activePhotoMenu[d.id] === idx ? null : idx;
+        refresh(d.id);
+      } else {
+        openPhotoViewer(src, (d.loai || 'Điểm nguy hiểm') + ' — Ảnh ' + (idx + 1) + '/' + photos.length);
+      }
+    });
+
+    item.appendChild(thumbBtn);
+    item.appendChild(el('div', 'gallery-caption', 'Ảnh ' + (idx + 1) + '/' + photos.length));
+
+    if (isAdmin && activePhotoMenu[d.id] === idx) {
+      var menu = el('div', 'gallery-menu');
+      var viewBtn = el('button', 'gallery-act-btn view', 'Xem');
+      viewBtn.type = 'button';
+      viewBtn.addEventListener('click', function () {
+        openPhotoViewer(src, (d.loai || 'Điểm nguy hiểm') + ' — Ảnh ' + (idx + 1) + '/' + photos.length);
+      });
+
+      var delBtn = el('button', 'gallery-act-btn del', 'Xóa');
+      delBtn.type = 'button';
+      delBtn.addEventListener('click', function () {
+        deletePhotoAt(d, idx);
+      });
+
+      menu.appendChild(viewBtn);
+      menu.appendChild(delBtn);
+      item.appendChild(menu);
+    }
+
+    strip.appendChild(item);
+  });
+
+  ddImg.appendChild(strip);
+  dl.appendChild(ddImg);
+}
+
 function renderPanel(d) {
   var root = el('div', 'panel');
   L.DomEvent.on(root, 'keydown keyup keypress', L.DomEvent.stopPropagation);
@@ -1308,23 +1883,7 @@ function renderPanel(d) {
 
   addRow(dl, d, 'nenLam', 'Nên làm gì', 'textarea', d.nenLam);
   addRow(dl, d, 'ngay', 'Cập nhật', 'date', fmtDate(d.ngay));
-
-  var dtImg = el('dt', null, 'Ảnh tham khảo');
-  if (isAdmin) {
-    dtImg.appendChild(iconBtn(PENCIL, 'Chọn ảnh từ máy', function () {
-      photoTarget = d.id; $('photoInput').value = ''; $('photoInput').click();
-    }));
-  }
-  dl.appendChild(dtImg);
-  var ddImg = el('dd');
-  var src = safeImg(d.anh);
-  if (src) {
-    var img = el('img'); img.src = src; img.alt = 'Ảnh tham khảo: ' + (d.loai || '');
-    ddImg.appendChild(img);
-  } else {
-    ddImg.textContent = 'Trống'; ddImg.className = 'empty';
-  }
-  dl.appendChild(ddImg);
+  renderPhotoSection(dl, d);
 
   if (isAdmin) {
     addRow(dl, d, 'linkGoogle', 'Link Google Maps', 'url', d.linkGoogle, 'Chưa có (đang tự tạo từ tọa độ)');
@@ -1340,9 +1899,9 @@ function renderPanel(d) {
 
   if (isAdmin) {
     var row = el('div', 'admin-row');
-    if (src) {
-      var rm = el('button', 'btn', 'Xóa ảnh'); rm.type = 'button';
-      rm.addEventListener('click', function () { patchPoint(d.id, { anh: '' }); });
+    if (getPointPhotos(d).length > 0) {
+      var rm = el('button', 'btn', 'Xóa tất cả ảnh'); rm.type = 'button';
+      rm.addEventListener('click', function () { clearAllPhotos(d); });
       row.appendChild(rm);
     }
     var del = el('button', 'btn danger'); del.type = 'button';
@@ -1383,6 +1942,8 @@ function onPoints(list) {
       map.removeLayer(markers[id]);
       delete markers[id];
       delete editing[id];
+      delete galleryExpanded[id];
+      delete activePhotoMenu[id];
     }
   });
   points.forEach(function (d) {
@@ -1409,7 +1970,7 @@ function addPoint(ll) {
     viTri: lat.toFixed(6) + ', ' + lng.toFixed(6),
     lat: lat, lng: lng,
     nenLam: 'Chưa nhập',
-    ngay: todayISO(), anh: '', linkGoogle: '',
+    ngay: todayISO(), anh: '', dsAnh: [], linkGoogle: '',
     updatedAt: serverTs()
   }).catch(function (err) { pendingOpen = null; writeError(err); });
 }
@@ -1424,13 +1985,13 @@ function deletePoint(id) {
 }
 
 // =====================================================
-//  ẢNH THAM KHẢO
+//  ẢNH THAM KHẢO (TỰ NÉN + TỐI ĐA 5 ẢNH / ĐIỂM)
 // =====================================================
-var MAX_PHOTO_CHARS = 380000;
 function shrinkPhoto(img, maxSide, quality) {
   var s = Math.min(1, maxSide / Math.max(img.width, img.height));
   var c = document.createElement('canvas');
-  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.width = Math.max(1, Math.round(img.width * s));
+  c.height = Math.max(1, Math.round(img.height * s));
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', quality);
 }
@@ -1439,9 +2000,10 @@ function processPhoto(file, cb) {
   fr.onload = function () {
     var img = new Image();
     img.onload = function () {
-      var out = shrinkPhoto(img, 800, 0.72);
-      if (out.length > MAX_PHOTO_CHARS) out = shrinkPhoto(img, 600, 0.55);
-      cb(out.length > MAX_PHOTO_CHARS ? null : out);
+      var out = shrinkPhoto(img, 720, 0.68);
+      if (out.length > MAX_SINGLE_PHOTO_CHARS) out = shrinkPhoto(img, 560, 0.54);
+      if (out.length > MAX_SINGLE_PHOTO_CHARS) out = shrinkPhoto(img, 440, 0.45);
+      cb(out.length > MAX_SINGLE_PHOTO_CHARS ? null : out);
     };
     img.onerror = function () { cb(null); };
     img.src = fr.result;
@@ -1452,10 +2014,26 @@ function processPhoto(file, cb) {
 $('photoInput').addEventListener('change', function () {
   var file = this.files && this.files[0];
   var id = photoTarget;
-  if (!file || !id || !pointsById[id]) return;
+  var d = id && pointsById[id];
+  if (!file || !d) return;
+  var currentList = getPointPhotos(d);
+  if (currentList.length >= MAX_PHOTOS_PER_POINT) {
+    toast('Mỗi điểm chỉ hỗ trợ tối đa ' + MAX_PHOTOS_PER_POINT + ' ảnh.', 3500, 'err');
+    return;
+  }
   processPhoto(file, function (url) {
-    if (!url) { toast('Không đọc được ảnh này hoặc ảnh quá nặng. Hãy thử ảnh khác.', 4000, 'err'); return; }
-    patchPoint(id, { anh: url });
+    if (!url) {
+      toast('Không đọc được ảnh này hoặc ảnh sau nén vẫn quá nặng. Hãy thử ảnh khác.', 4000, 'err');
+      return;
+    }
+    var nextList = currentList.concat([url]);
+    var totalChars = nextList.reduce(function (sum, item) { return sum + item.length; }, 0);
+    if (totalChars > MAX_TOTAL_PHOTOS_CHARS) {
+      toast('Tổng dung lượng ảnh của điểm đã chạm giới hạn an toàn của Firestore. Hãy xóa bớt ảnh cũ trước khi thêm.', 4500, 'err');
+      return;
+    }
+    galleryExpanded[id] = true;
+    patchPoint(id, { dsAnh: nextList, anh: nextList[0] || '' });
   });
 });
 
@@ -1504,8 +2082,9 @@ map.on('click', function (e) {
   box.appendChild(document.createElement('br'));
   var b = el('button', 'btn', 'Sao chép'); b.type = 'button';
   b.addEventListener('click', function () {
-    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { b.textContent = 'Đã sao chép'; });
-    else b.textContent = 'Không sao chép được';
+    copyText(txt, function (ok) {
+      b.textContent = ok ? 'Đã sao chép' : 'Không sao chép được';
+    });
   });
   box.appendChild(b);
   var pop = L.popup().setLatLng(e.latlng).setContent(box).openOn(map);
@@ -1529,6 +2108,85 @@ function radar() {
   toast('Điểm nguy hiểm gần nhất ' + (selectedLL ? 'so với điểm đã chọn' : 'so với vị trí của bạn') +
         ': ' + (best.loai || 'Địa điểm') + ', cách khoảng ' + fmtDist(bd) + ' (đường thẳng, không phải đường đi).', 6500, 'info');
 }
+
+// =====================================================
+//  HỘP THOẠI BÁO CÁO (BÁO CÁO NHANH & BÁO CÁO ĐẾN ADMIN)
+// =====================================================
+function openReportDialog() {
+  var adminBox = $('adminContactBox');
+  var toggleBtn = $('reportAdminToggleBtn');
+  adminBox.hidden = true;
+  toggleBtn.classList.remove('active');
+  toggleBtn.setAttribute('aria-expanded', 'false');
+  $('reportDlg').showModal();
+}
+
+(function initReportDialog() {
+  var list = $('adminContactList');
+  ADMIN_CONTACTS.forEach(function (item) {
+    var row = el('div', 'contact-row');
+
+    var copyBtn = el('button', 'phone-copy-btn');
+    copyBtn.type = 'button';
+    copyBtn.setAttribute('aria-label', 'Sao chép số điện thoại ' + item.phone);
+
+    var numSpan = el('span', null, item.label);
+    var tagSpan = el('span', 'phone-copy-tag', 'Sao chép');
+    copyBtn.appendChild(numSpan);
+    copyBtn.appendChild(tagSpan);
+
+    var resetTimer;
+    copyBtn.addEventListener('click', function () {
+      copyText(item.phone, function (ok) {
+        if (!ok) {
+          toast('Không sao chép được số ' + item.phone, 3000, 'err');
+          return;
+        }
+        copyBtn.classList.add('copied');
+        tagSpan.textContent = 'Đã chép';
+        toast('Đã sao chép số ' + item.phone + ' vào bộ nhớ tạm.', 2500, 'info');
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(function () {
+          copyBtn.classList.remove('copied');
+          tagSpan.textContent = 'Sao chép';
+        }, 2500);
+      });
+    });
+
+    var zaloLink = el('a', 'zalo-btn');
+    zaloLink.href = 'https://zalo.me/' + encodeURIComponent(item.phone);
+    zaloLink.target = '_blank';
+    zaloLink.rel = 'noopener noreferrer';
+    zaloLink.setAttribute('aria-label', 'Mở Zalo liên hệ số ' + item.phone);
+    zaloLink.innerHTML = '<span class="zalo-badge" aria-hidden="true">Z</span><span>Zalo</span>';
+
+    row.appendChild(copyBtn);
+    row.appendChild(zaloLink);
+    list.appendChild(row);
+  });
+
+  $('reportQuickBtn').addEventListener('click', function () {
+    if (!REPORT_URL) { toast('Chưa có link biểu mẫu báo cáo.', 3000, 'err'); return; }
+    $('reportDlg').close();
+    window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
+  });
+
+  $('reportAdminToggleBtn').addEventListener('click', function () {
+    var box = $('adminContactBox');
+    var show = box.hidden;
+    box.hidden = !show;
+    this.classList.toggle('active', show);
+    this.setAttribute('aria-expanded', show ? 'true' : 'false');
+  });
+
+  $('reportCloseTop').addEventListener('click', function () {
+    $('reportDlg').close();
+  });
+
+  $('reportDlg').addEventListener('click', function (ev) {
+    if (ev.target === this) this.close();
+  });
+})();
 
 // =====================================================
 //  NÚT 2 BƯỚC DẠNG ICON + ĐIỀU KHIỂN BÊN TRÁI / PHẢI / DƯỚI
@@ -1591,9 +2249,8 @@ var LeftCtl = L.Control.extend({
     }, 'Rà soát điểm nguy hiểm gần nhất');
 
     var bReport = makeTwoStepBtn('Báo cáo', ICON_REPORT, function () {
-      if (!REPORT_URL) { toast('Chưa có link biểu mẫu báo cáo.', 3000, 'err'); return; }
-      window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
-    }, 'Báo cáo điểm nguy hiểm qua Google Form');
+      openReportDialog();
+    }, 'Mở cửa sổ báo cáo điểm nguy hiểm');
 
     wrap.appendChild(bLoc);
     wrap.appendChild(bRadar);
@@ -1615,7 +2272,6 @@ map.on('locationerror', function () {
   toast('Không lấy được vị trí. Hãy bật định vị và cho phép trình duyệt truy cập.', 4000, 'err');
 });
 
-// Cụm bên phải: nút công cụ admin thu gọn dưới ô layer
 var adminGearBtn, toolsWrap, btnQuick, btnCoord, btnSeed, settingsBtn;
 var loginBtn, logoutBtn, authInfo;
 
@@ -1721,7 +2377,6 @@ var RightAdminCtl = L.Control.extend({
 });
 map.addControl(new RightAdminCtl());
 
-// Góc dưới trái: đăng nhập nhỏ & thông tin người dùng/admin
 var BottomAuthCtl = L.Control.extend({
   options: { position: 'bottomleft' },
   onAdd: function () {
@@ -1764,7 +2419,6 @@ var BottomAuthCtl = L.Control.extend({
 });
 map.addControl(new BottomAuthCtl());
 
-// Góc dưới phải: nút Cài đặt dạng ô vuông icon 2 bước (chỉ admin thấy)
 var BottomSettingsCtl = L.Control.extend({
   options: { position: 'bottomright' },
   onAdd: function () {
@@ -1783,7 +2437,6 @@ var BottomSettingsCtl = L.Control.extend({
 });
 map.addControl(new BottomSettingsCtl());
 
-// Khi mới vào web: các nút 2 bước tự mở chữ khoảng 3 giây rồi thu lại (trừ khi prefers-reduced-motion)
 if (!prefersReducedMotion()) {
   setTimeout(function () {
     twoStepButtons.forEach(function (b) {
@@ -2081,7 +2734,7 @@ function startFirebase() {
     currentUser = user;
     var email = ((user && user.email) || '').toLowerCase();
     isAdmin = !!user && user.emailVerified === true && ADMIN_EMAILS.indexOf(email) !== -1;
-    if (!isAdmin) { editing = {}; setPlacing(false); }
+    if (!isAdmin) { editing = {}; activePhotoMenu = {}; setPlacing(false); }
     map.closePopup();
     updateAuthUI();
     if (user && !isAdmin) {
