@@ -7,6 +7,8 @@
 <title>Bản đồ an toàn đường đến trường - Trà Bồng</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
   html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   body { display: flex; flex-direction: column; }
   [hidden] { display: none !important; }
@@ -86,16 +88,178 @@
   .stepper { display: inline-flex; align-items: center; gap: 8px; }
   .stepper .btn { min-width: 36px; font-size: 1.1rem; line-height: 1; padding: 6px 0; }
   .stepper output { min-width: 56px; text-align: center; font-weight: 600; }
+
+  :root { --green:#15803d; --blue:#2563eb; --ink:#17324d; --soft-shadow:0 8px 24px rgba(15,23,42,.12); }
+  html,body { font-family:'Be Vietnam Pro',system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); }
+  body { background:#eef6f7; }
+  header { position:relative; z-index:1100; padding:9px 16px 14px; padding-bottom:17px;
+    background:linear-gradient(115deg,#166534 0%,#168b69 48%,#60a5fa 100%); color:#fff;
+    box-shadow:0 3px 14px rgba(15,23,42,.18); }
+  header:before { content:""; position:absolute; inset:0 0 auto; height:100%; pointer-events:none; opacity:.13;
+    background:radial-gradient(ellipse at 15% 0%,#fff 0 1px,transparent 2px), radial-gradient(ellipse at 80% 0%,#fff 0 1px,transparent 2px);
+    background-size:26px 18px; }
+  header h1 { position:relative; font-size:clamp(.95rem,2.5vw,1.15rem); letter-spacing:.01em; }
+  header p { position:relative; }
+  header #connectionStatus { display:none; }
+  header #connectionStatus.error { display:block; color:#fff1f2; font-weight:700; }
+  #map { flex:1; min-height:0; }
+  .note { display:none !important; }
+  .header-arrow { position:absolute; z-index:4; left:50%; bottom:-17px; transform:translateX(-50%);
+    width:42px;height:34px;border:2px solid rgba(255,255,255,.95);border-radius:0 0 16px 16px;
+    background:#fff;color:#166534;box-shadow:0 4px 12px rgba(0,0,0,.18);font-size:20px;font-weight:800;cursor:pointer; }
+  .header-arrow:focus-visible,.map-action:focus-visible,.tool-toggle:focus-visible,.settings-icon:focus-visible,
+  .auth-mini button:focus-visible,.news-panel button:focus-visible,.news-panel input:focus-visible {
+    outline:3px solid #facc15;outline-offset:3px; }
+  .header-menu { position:absolute; z-index:1200; top:calc(100% + 5px); left:50%; transform:translate(-50%,-8px);
+    width:min(340px,92vw); padding:8px; display:flex; flex-direction:column; gap:6px;
+    border:1px solid #dbeafe;border-radius:16px;background:#fff;box-shadow:var(--soft-shadow);
+    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,transform .18s ease; }
+  .header-menu.open { opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0); }
+  .header-menu button { border:0;border-radius:11px;padding:12px 14px;text-align:left;background:#f0fdf4;color:#14532d;
+    font:600 .9rem 'Be Vietnam Pro',sans-serif;cursor:pointer;min-height:44px; }
+  .header-menu button+button { background:#eff6ff;color:#1e40af; }
+  .news-panel { position:absolute;z-index:1050;top:100%;left:0;right:0;max-height:min(78vh,760px);overflow:auto;
+    padding:18px clamp(14px,4vw,30px) 76px;background:linear-gradient(145deg,#dcfce7 0%,#e0f2fe 55%,#eff6ff 100%);
+    color:#17324d;box-shadow:0 12px 26px rgba(15,23,42,.2);border-radius:0 0 22px 22px;
+    transform:translateY(-12px);opacity:0;visibility:hidden;pointer-events:none;
+    transition:transform .22s ease,opacity .22s ease,visibility .22s; }
+  .news-panel.open { transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto; }
+  .news-inner { max-width:900px;margin:0 auto; }
+  .news-panel h2 { margin:2px 0 12px;font-size:1.22rem;color:#123b58; }
+  .news-tabs { display:flex;gap:8px;margin:12px 0; }
+  .news-tab { flex:1;min-height:44px;border:0;border-radius:12px;padding:9px;background:#fff;color:#14532d;font:600 .88rem 'Be Vietnam Pro',sans-serif;box-shadow:0 3px 10px #0f172a12; }
+  .news-tab[data-site="qn"].active { background:#15803d;color:#fff; }
+  .news-tab[data-site="cp"].active { background:#1d4ed8;color:#fff; }
+  .news-search { display:flex;gap:8px; }
+  .news-search input { min-width:0;flex:1;border:1px solid #94a3b8;border-radius:999px;padding:12px 15px;font:inherit;background:#fff;color:#102a43; }
+  .news-search button,.news-back { min-height:44px;border:0;border-radius:999px;padding:10px 18px;background:#166534;color:#fff;font:600 .9rem 'Be Vietnam Pro',sans-serif;cursor:pointer; }
+  .news-mode { display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0;color:#29465d;font-size:.85rem; }
+  .news-mode label { display:inline-flex;align-items:center;gap:5px; }
+  .news-mode input { accent-color:#15803d;width:18px;height:18px; }
+  .news-hints { display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px; }
+  .news-hint { border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#1e3a5f;padding:8px 12px;min-height:38px;font:500 .82rem 'Be Vietnam Pro',sans-serif;cursor:pointer; }
+  .news-hint span { margin-right:5px; }
+  .news-card { background:#fff;border:1px solid #dbeafe;border-radius:16px;padding:13px 15px;margin:11px 0;box-shadow:0 5px 16px rgba(15,23,42,.07); }
+  .news-card strong { color:#14532d; }
+  .news-card p { margin:5px 0 0;font-size:.86rem;line-height:1.5; }
+  .news-card.steps { background:linear-gradient(110deg,#14532d,#2563eb);color:#fff;border:0; }
+  .news-card.steps strong { color:#fff; }
+  .news-tip { border-left:5px solid #0d9488; }
+  .news-source { border-left:5px solid #2563eb; }
+  .news-back { position:fixed;z-index:1250;right:16px;bottom:16px;box-shadow:0 5px 16px #0f172a33; }
+  .news-foot { margin-top:14px;text-align:center;color:#496176;font-size:.75rem; }
+  .map-action { display:flex;align-items:center;justify-content:center;gap:8px;min-width:46px;min-height:46px;
+    transition:background .16s ease,color .16s ease,min-width .16s ease,box-shadow .16s ease;
+    padding:8px;border:1px solid #cbd5e1;border-radius:13px;background:#fff;color:#17324d;
+    box-shadow:0 3px 12px rgba(15,23,42,.13);font:600 .84rem 'Be Vietnam Pro',sans-serif;cursor:pointer; }
+  .map-action.expanded { min-width:140px;justify-content:flex-start;padding:8px 12px;background:#166534;color:#fff;border-color:#166534; }
+  .map-action .action-label { display:none;white-space:nowrap; }
+  .map-action.expanded .action-label { display:inline; }
+  .map-action .action-icon { font-size:19px;line-height:1; }
+  .leaflet-top .leaflet-control { margin-top:12px; }
+  .leaflet-left .leaflet-control { margin-left:12px; }
+  .leaflet-right .leaflet-control { margin-right:12px; }
+  .leaflet-bottom .leaflet-control { margin-bottom:14px; }
+  .leaflet-control-layers { border:1px solid #cbd5e1 !important;border-radius:13px !important;box-shadow:0 3px 12px #0f172a20 !important; }
+  .leaflet-control-layers-toggle { width:46px !important;height:46px !important;border-radius:12px; }
+  .leaflet-control-scale-line { border:2px solid #17324d !important;border-top:0 !important;background:rgba(255,255,255,.9) !important;
+    color:#102a43 !important;font-size:14px !important;font-weight:800 !important;text-shadow:none !important;padding:2px 5px !important; }
+  .leaflet-control-attribution { font-size:9px !important;opacity:.72; }
+  .tools-box { min-width:0;max-width:220px;padding:0;border:0;background:transparent;box-shadow:none;gap:7px;align-items:flex-end; }
+  .tool-toggle,.settings-icon { width:46px;height:46px;border:1px solid #cbd5e1;border-radius:13px;background:#fff;color:#17324d;
+    box-shadow:0 3px 12px #0f172a20;font-size:20px;cursor:pointer; }
+  .admin-tools { background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:8px;box-shadow:var(--soft-shadow); }
+  .admin-tools[hidden] { display:none !important; }
+  .admin-tools .map-action { width:100%;box-shadow:none; }
+  .auth-mini { position:relative;display:flex;align-items:center;gap:5px;max-width:min(56vw,260px);padding:5px 7px;
+    background:rgba(255,255,255,.94);border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 3px 12px #0f172a20;color:#334155;font-size:10px; }
+  .auth-mini .who { max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#334155; }
+  .auth-mini button { border:0;background:#eaf2ff;color:#1e40af;border-radius:8px;padding:6px 8px;font:600 10px 'Be Vietnam Pro',sans-serif;cursor:pointer; }
+  .auth-mini button[hidden] { display:none !important; }
+  .settings-icon { font-size:19px; }
+  .leaflet-control-container .leaflet-control { transition:opacity .15s ease; }
+  body.popup-reading .leaflet-control-container .leaflet-control { opacity:.25; }
+  body.popup-reading .leaflet-control-container .leaflet-control:hover,
+  body.popup-reading .leaflet-control-container .leaflet-control:focus-within,
+  body.popup-reading .leaflet-control-container .leaflet-control:active { opacity:1; }
+  .reading-note { position:fixed;z-index:1600;left:50%;bottom:68px;transform:translateX(-50%);
+    max-width:92vw;padding:8px 13px;border-radius:12px;background:#102a43eF;color:#fff;font-size:.76rem;
+    box-shadow:0 4px 16px #0f172a30;opacity:1;transition:opacity .8s ease;pointer-events:none; }
+  .reading-note.fade { opacity:0; }
+  .panel .reference-note { margin-top:12px;padding-top:8px;border-top:1px solid #e2e8f0;color:#64748b;font-size:.76em; }
+  .pin svg { animation:pin-arrive .7s ease-out 1; }
+  @keyframes pin-arrive { 0%{transform:scale(.7);opacity:.4} 55%{transform:scale(1.12)} 100%{transform:scale(1);opacity:1} }
+  button,a { -webkit-tap-highlight-color:transparent; }
+  @media(max-width:600px) {
+    header { padding:7px 12px 12px; }
+    header h1 { font-size:.9rem; }
+    header p { font-size:.68rem; }
+    .news-panel { max-height:82vh;padding:14px 12px 76px; }
+    .news-panel h2 { font-size:1.05rem; }
+    .news-tabs { gap:6px; }
+    .news-tab { font-size:.76rem; }
+    .news-search { gap:6px; }
+    .news-search button { padding:9px 13px; }
+    .leaflet-left .leaflet-control { margin-left:8px; }
+    .leaflet-right .leaflet-control { margin-right:8px; }
+    .leaflet-top .leaflet-control { margin-top:9px; }
+    .leaflet-bottom .leaflet-control { margin-bottom:9px; }
+    .auth-mini { max-width:62vw; }
+    .auth-mini .who { max-width:100px; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { scroll-behavior:auto !important;animation:none !important;transition:none !important; }
+  }
+
 </style>
 </head>
 <body>
-<header>
+<header id="appHeader">
   <h1>Bản đồ an toàn đường đến trường - Trà Bồng</h1>
   <p>Bản thử nghiệm. Dữ liệu chưa được xác minh.</p>
-  <p id="connectionStatus" class="status">Đang kết nối...</p>
+  <p id="connectionStatus" class="status" hidden>Đang kết nối...</p>
+  <button type="button" id="headerArrow" class="header-arrow" aria-label="Mở menu" aria-expanded="false">⌄</button>
+  <nav id="headerMenu" class="header-menu" aria-label="Menu chính">
+    <button type="button" id="menuMap" aria-label="Trở về bản đồ">⌖ &nbsp;Bản đồ an toàn đường đến trường</button>
+    <button type="button" id="menuNews" aria-label="Mở cửa sổ tin tức">▤ &nbsp;Tin tức</button>
+  </nav>
+  <section id="newsPanel" class="news-panel" aria-label="Tin tức và cảnh báo thiên tai" aria-hidden="true">
+    <div class="news-inner">
+      <h2>Tin tức &amp; cảnh báo thiên tai</h2>
+      <div class="news-tabs" role="tablist" aria-label="Chọn trang báo">
+        <button type="button" class="news-tab active" data-site="qn" role="tab" aria-label="Tìm trên Báo Quảng Ngãi" aria-selected="true">Báo Quảng Ngãi</button>
+        <button type="button" class="news-tab" data-site="cp" role="tab" aria-label="Tìm trên Báo Chính phủ" aria-selected="false">Báo Chính phủ</button>
+      </div>
+      <form id="newsForm" class="news-search">
+        <input id="newsQuery" type="search" placeholder="Nhập từ khóa cần tìm..." aria-label="Từ khóa tìm tin tức">
+        <button type="submit" aria-label="Tìm tin tức theo từ khóa">Tìm</button>
+      </form>
+      <div class="news-mode">
+        <label id="preferWrap"><input type="checkbox" id="preferQN" checked> Ưu tiên tin Quảng Ngãi</label>
+        <span>Tìm bằng:</span>
+        <label><input type="radio" name="newsMode" value="site" checked> Trang báo</label>
+        <label><input type="radio" name="newsMode" value="google"> Google</label>
+        <span id="googleHint" hidden>Kết quả do Google cung cấp.</span>
+      </div>
+      <div class="news-hints" aria-label="Từ khóa gợi ý">
+        <button type="button" class="news-hint" data-query="thiên tai" aria-label="Tìm tin: thiên tai"><span>🌧️</span>thiên tai</button>
+        <button type="button" class="news-hint" data-query="lũ lụt" aria-label="Tìm tin: lũ lụt"><span>🌊</span>lũ lụt</button>
+        <button type="button" class="news-hint" data-query="sạt lở" aria-label="Tìm tin: sạt lở"><span>⛰️</span>sạt lở</button>
+        <button type="button" class="news-hint" data-query="lũ quét" aria-label="Tìm tin: lũ quét"><span>⚠️</span>lũ quét</button>
+        <button type="button" class="news-hint" data-query="mưa bão" aria-label="Tìm tin: mưa bão"><span>⛈️</span>mưa bão</button>
+        <button type="button" class="news-hint" data-query="nước dâng" aria-label="Tìm tin: nước dâng"><span>📈</span>nước dâng</button>
+        <button type="button" class="news-hint" data-query="Trà Bồng" aria-label="Tìm tin: Trà Bồng"><span>📍</span>Trà Bồng</button>
+      </div>
+      <div class="news-card steps"><strong>🛑 Nhớ 3 bước</strong><p>Dừng lại · Quay đầu · Tìm nơi an toàn</p></div>
+      <div class="news-card news-tip" id="safetyTip"><strong>💡 Mẹo an toàn</strong><p></p></div>
+      <div class="news-card news-source" id="officialSource" hidden><strong>🔎 Nguồn chính thức</strong><p><a id="officialLink" target="_blank" rel="noopener noreferrer">Mở nguồn cảnh báo</a></p></div>
+      <p class="news-foot">Kết quả mở trên trang của báo, nội dung thuộc về báo.</p>
+    </div>
+    <button type="button" id="newsBack" class="news-back" aria-label="Đóng tin tức và quay lại bản đồ">↑ Quay lại bản đồ</button>
+  </section>
 </header>
 <div id="map" role="application" aria-label="Bản đồ khu vực Trà Bồng"></div>
-<div class="note">Thông tin chỉ mang tính tham khảo, không thay thế cảnh báo chính thức của địa phương. Hãy ưu tiên hướng dẫn của cơ quan chức năng.</div>
+<div id="readingNote" class="reading-note" hidden>Thông tin chỉ mang tính tham khảo, không thay thế cảnh báo chính thức của địa phương. Hãy ưu tiên hướng dẫn của cơ quan chức năng.</div>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
@@ -107,8 +271,8 @@
   <p class="hint">Ví dụ: 15.272750, 108.431111 hoặc 15°16'21.9"N 108°25'52.0"E</p>
   <p class="err" id="coordErr" role="alert"></p>
   <div class="row">
-    <button type="button" class="btn" id="coordCancel">Hủy</button>
-    <button type="button" class="btn primary" id="coordOk">Tạo gim</button>
+    <button type="button" class="btn" id="coordCancel" aria-label="Hủy thêm ghim bằng tọa độ">Hủy</button>
+    <button type="button" class="btn primary" id="coordOk" aria-label="Tạo ghim từ tọa độ">Tạo gim</button>
   </div>
 </dialog>
 
@@ -132,8 +296,8 @@
     </span>
   </div>
   <div class="row">
-    <button type="button" class="btn" id="setReset">Đặt lại mặc định</button>
-    <button type="button" class="btn primary" id="setClose">Đóng</button>
+    <button type="button" class="btn" id="setReset" aria-label="Đặt lại cài đặt hiển thị">Đặt lại mặc định</button>
+    <button type="button" class="btn primary" id="setClose" aria-label="Đóng cài đặt hiển thị">Đóng</button>
   </div>
 </dialog>
 
@@ -171,6 +335,18 @@ var AUTO_ZOOM = 18; // từ mức zoom này (thanh tỉ lệ khoảng 50 m) thì
 // Link Google Form để người dùng báo cáo điểm nguy hiểm mới (nút "Báo cáo")
 var REPORT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfLLPgQqs9jbSnQFiacrKb3VOltVoxO8GEcbrDdI7erdlZwSw/viewform';
 
+// Mẹo an toàn hiển thị ngẫu nhiên mỗi lần mở cửa sổ Tin tức.
+var SAFETY_TIPS = [
+  'Không lội qua suối khi nước chảy xiết.',
+  'Nghe báo mưa lớn thì báo cho người nhà trước khi đi.',
+  'Không đi qua nơi nước ngập sâu hoặc không nhìn rõ mặt đường.',
+  'Tránh xa taluy, sườn dốc có dấu hiệu nứt hoặc đất đá rơi.',
+  'Nếu gặp đường bị ngập, hãy dừng lại và tìm đường an toàn khác.',
+  'Theo dõi thông báo của địa phương và làm theo hướng dẫn của người lớn.'
+];
+var OFFICIAL_URL = '';
+
+
 function dms(d, m, s) { return d + m / 60 + s / 3600; }
 
 // 3 điểm mẫu: dùng cho nút "Nạp 3 điểm mẫu" (chỉ hiện khi cơ sở dữ liệu còn trống)
@@ -207,6 +383,80 @@ function fmtDate(s) {
   return m ? (+m[3]) + '/' + (+m[2]) + '/' + m[1] : (s || '');
 }
 function safeUrl(u) { return /^https:\/\//.test(u || '') ? u : ''; }
+function buildSearchUrl(site, query, mode, preferQN) {
+  var q = String(query || '').trim();
+  if (!q) return '';
+  var effective = q;
+  if (site === 'qn' && preferQN && !/quảng\s*ngãi/i.test(effective)) effective += ' Quảng Ngãi';
+  if (mode === 'google') {
+    var domain = site === 'qn' ? 'baoquangngai.vn' : 'baochinhphu.vn';
+    var googleQuery = 'site:' + domain + ' "' + q + '"' +
+      (site === 'qn' && preferQN && !/quảng\s*ngãi/i.test(q) ? ' "Quảng Ngãi"' : '');
+    return 'https://www.google.com/search?q=' + encodeURIComponent(googleQuery) + '&tbs=qdr:y';
+  }
+  if (site === 'qn') return 'https://baoquangngai.vn/search?keyword=' + encodeURIComponent(effective) + '&exactly=on';
+  return 'https://baochinhphu.vn/tim-kiem.htm?keywords=' + encodeURIComponent(effective);
+}
+var activeNewsSite = 'qn';
+function openNewsSearch(query) {
+  var q = String(query || $('newsQuery').value || '').trim();
+  if (!q) { toast('Bạn hãy nhập từ khóa trước nhé.', 2600, 'info'); $('newsQuery').focus(); return; }
+  var mode = document.querySelector('input[name="newsMode"]:checked');
+  var url = buildSearchUrl(activeNewsSite, q, mode ? mode.value : 'site', $('preferQN').checked);
+  if (url) window.open(url, '_blank', 'noopener,noreferrer');
+}
+function setNewsSite(site) {
+  activeNewsSite = site;
+  document.querySelectorAll('.news-tab').forEach(function (b) {
+    var active = b.getAttribute('data-site') === site;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  $('preferWrap').hidden = site !== 'qn';
+  $('preferQN').checked = site === 'qn';
+}
+function openNewsPanel() {
+  if (!$('newsPanel').classList.contains('open')) {
+    try { history.pushState({ newsPanel: true }, '', location.href); } catch (e) {}
+  }
+  $('headerMenu').classList.remove('open');
+  $('newsPanel').classList.add('open');
+  $('newsPanel').setAttribute('aria-hidden', 'false');
+  $('headerArrow').textContent = '⌃';
+  $('headerArrow').setAttribute('aria-expanded', 'true');
+  $('headerArrow').setAttribute('aria-label', 'Đóng menu');
+  $('safetyTip').querySelector('p').textContent = SAFETY_TIPS[Math.floor(Math.random() * SAFETY_TIPS.length)];
+  if (OFFICIAL_URL) { $('officialSource').hidden = false; $('officialLink').href = OFFICIAL_URL; }
+  else $('officialSource').hidden = true;
+}
+function closeNewsPanel(fromPop) {
+  if (!fromPop && $('newsPanel').classList.contains('open') && history.state && history.state.newsPanel) {
+    try { history.back(); } catch (e) {}
+  }
+  $('newsPanel').classList.remove('open');
+  $('newsPanel').setAttribute('aria-hidden', 'true');
+  $('headerMenu').classList.remove('open');
+  $('headerArrow').textContent = '⌄';
+  $('headerArrow').setAttribute('aria-expanded', 'false');
+  $('headerArrow').setAttribute('aria-label', 'Mở menu');
+}
+function toggleHeaderMenu() {
+  var menu = $('headerMenu');
+  if ($('newsPanel').classList.contains('open')) { closeNewsPanel(); return; }
+  var open = menu.classList.toggle('open');
+  $('headerArrow').textContent = open ? '⌃' : '⌄';
+  $('headerArrow').setAttribute('aria-expanded', open ? 'true' : 'false');
+  $('headerArrow').setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+}
+function showReadingNote() {
+  var n = $('readingNote');
+  n.hidden = false; n.classList.remove('fade');
+  clearTimeout(window.__readingNoteTimer);
+  clearTimeout(window.__readingNoteHideTimer);
+  window.__readingNoteTimer = setTimeout(function () { n.classList.add('fade'); }, 4200);
+  window.__readingNoteHideTimer = setTimeout(function () { n.hidden = true; }, 5100);
+}
+
 function safeImg(u) { return /^(data:image\/|https:\/\/)/.test(u || '') ? u : ''; }
 function posText(d) { return d.viTri || (Number(d.lat).toFixed(6) + ', ' + Number(d.lng).toFixed(6)); }
 function gmapUrl(d) {
@@ -219,6 +469,7 @@ function setStatus(msg, isErr) {
   var s = $('connectionStatus');
   s.textContent = msg;
   s.classList.toggle('error', !!isErr);
+  s.hidden = !isErr;
 }
 
 var toastTimer;
@@ -307,6 +558,7 @@ function writeError(err) {
 //  BẢN ĐỒ
 // =====================================================
 var map = L.map('map').setView([15.27, 108.45], 12);
+map.attributionControl.setPrefix(false);
 
 var esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
   maxZoom: 19,
@@ -320,6 +572,14 @@ var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Worl
 esriStreet.addTo(map);
 L.control.layers({ 'Bản đồ đường': esriStreet, 'Vệ tinh': sat }).addTo(map);
 L.control.scale({ imperial: false }).addTo(map);
+map.whenReady(function () {
+  var zoomIn = document.querySelector('.leaflet-control-zoom-in');
+  var zoomOut = document.querySelector('.leaflet-control-zoom-out');
+  if (zoomIn) zoomIn.setAttribute('aria-label', 'Phóng to bản đồ');
+  if (zoomOut) zoomOut.setAttribute('aria-label', 'Thu nhỏ bản đồ');
+  var layerToggle = document.querySelector('.leaflet-control-layers-toggle');
+  if (layerToggle) layerToggle.setAttribute('aria-label', 'Đổi lớp bản đồ');
+});
 
 // Zoom gần thì tự chuyển sang vệ tinh, zoom ra thì về bản đồ đường.
 // Đang ở zoom gần mà chọn "Bản đồ đường" thì chặn lại và báo lỗi 3 giây.
@@ -408,6 +668,8 @@ function editor(d, field, type, label) {
   var save = el('button', 'btn primary', 'Lưu');
   var cancel = el('button', 'btn', 'Hủy');
   save.type = cancel.type = 'button';
+  save.setAttribute('aria-label', 'Lưu thay đổi ' + label);
+  cancel.setAttribute('aria-label', 'Hủy sửa ' + label);
   save.addEventListener('click', function () {
     var v = input.value.trim();
     if (!validate(field, v)) return;
@@ -541,7 +803,7 @@ function renderPanel(d) {
   if (isAdmin) {
     var row = el('div', 'admin-row');
     if (src) {
-      var rm = el('button', 'btn', 'Xóa ảnh'); rm.type = 'button';
+      var rm = el('button', 'btn', 'Xóa ảnh'); rm.type = 'button'; rm.setAttribute('aria-label','Xóa ảnh tham khảo');
       rm.addEventListener('click', function () { patchPoint(d.id, { anh: '' }); });
       row.appendChild(rm);
     }
@@ -552,6 +814,7 @@ function renderPanel(d) {
     row.appendChild(del);
     root.appendChild(row);
   }
+  root.appendChild(el('div', 'reference-note', 'Chỉ mang tính tham khảo'));
   return root;
 }
 
@@ -563,6 +826,7 @@ function addMarker(id) {
       var p = pointsById[id];
       return p ? renderPanel(p) : '';
     }, { maxWidth: 700, minWidth: 100 });
+  m.on('click', showReadingNote);
   markers[id] = m;
 }
 
@@ -662,9 +926,13 @@ var radarLine = null;
 
 function clearRadar() { if (radarLine) { map.removeLayer(radarLine); radarLine = null; } }
 
-map.on('popupopen', function (e) { currentPopup = e.popup; });
+map.on('popupopen', function (e) {
+  currentPopup = e.popup;
+  document.body.classList.add('popup-reading');
+});
 map.on('popupclose', function (e) {
   if (e.popup === currentPopup) currentPopup = null;
+  if (!map._popup || !map._popup.isOpen()) document.body.classList.remove('popup-reading');
   if (e.popup === selectedPopup) { selectedPopup = null; selectedLL = null; clearRadar(); }
 });
 
@@ -684,13 +952,14 @@ map.on('click', function (e) {
   box.appendChild(document.createTextNode('Tọa độ: '));
   box.appendChild(el('b', null, txt));
   box.appendChild(document.createElement('br'));
-  var b = el('button', 'btn', 'Sao chép'); b.type = 'button';
+  var b = el('button', 'btn', 'Sao chép'); b.type = 'button'; b.setAttribute('aria-label','Sao chép tọa độ');
   b.addEventListener('click', function () {
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { b.textContent = 'Đã sao chép'; });
     else b.textContent = 'Không sao chép được';
   });
   box.appendChild(b);
   var pop = L.popup().setLatLng(e.latlng).setContent(box).openOn(map);
+  showReadingNote();
   selectedPopup = pop;      // gán SAU khi mở, vì mở popup mới sẽ đóng popup cũ
   selectedLL = e.latlng;
 });
@@ -713,45 +982,88 @@ function radar() {
 }
 
 // =====================================================
-//  NÚT BÊN TRÁI = TÍNH NĂNG
+//  NÚT CHỨC NĂNG: BẤM LẦN 1 MỞ NHÃN, LẦN 2 THỰC HIỆN
 // =====================================================
-function leftButton(text, onClick) {
+var expandedAction = null;
+var actionButtons = [];
+function collapseActions() {
+  actionButtons.forEach(function (b) { b.classList.remove('expanded'); });
+  expandedAction = null;
+}
+function collapseAllExcept(keep) {
+  collapseActions();
+  [btnQuick,btnCoord,btnSeed].forEach(function (b) { if (b && b !== keep) b.classList.remove('expanded'); });
+  if (settingsBtn && settingsBtn !== keep) {
+    settingsBtn.classList.remove('expanded'); settingsBtn.textContent='⚙';
+    settingsBtn.style.width=''; settingsBtn.style.padding=''; settingsBtn.style.fontSize=''; settingsBtn.style.fontWeight='';
+  }
+}
+var introQueue = [], introBusy = false;
+function introButtons(list) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var visible = (list || []).filter(function (b) { return b && !b.hidden; });
+  introQueue = introQueue.concat(visible);
+  if (introBusy) return;
+  function next() {
+    if (!introQueue.length) { introBusy = false; return; }
+    introBusy = true;
+    var b = introQueue.shift();
+    if (b.classList.contains('settings-icon')) {
+      b.classList.add('expanded'); b.textContent='Cài đặt'; b.style.width='auto';
+      b.style.padding='8px 13px'; b.style.fontSize='.84rem'; b.style.fontWeight='700';
+    } else b.classList.add('expanded');
+    setTimeout(function () {
+      if (b.classList.contains('settings-icon')) {
+        b.classList.remove('expanded'); b.textContent='⚙'; b.style.width='';
+        b.style.padding=''; b.style.fontSize=''; b.style.fontWeight='';
+      } else b.classList.remove('expanded');
+      next();
+    }, 3000);
+  }
+  next();
+}
+function actionControl(icon, label, onRun, position) {
   var C = L.Control.extend({
-    options: { position: 'topleft' },
+    options: { position: position || 'topleft' },
     onAdd: function () {
-      var b = L.DomUtil.create('button', 'map-btn');
-      b.type = 'button'; b.textContent = text;
+      var b = L.DomUtil.create('button', 'map-action');
+      b.type = 'button'; b.setAttribute('aria-label', label); b.setAttribute('title', label);
+      b.innerHTML = '<span class="action-icon" aria-hidden="true">' + icon + '</span><span class="action-label">' + label + '</span>';
       L.DomEvent.disableClickPropagation(b);
-      b.addEventListener('click', onClick);
+      b.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        if (!b.classList.contains('expanded')) {
+          collapseAllExcept(b); b.classList.add('expanded'); expandedAction = b;
+        } else { collapseAllExcept(null); onRun(); }
+      });
+      actionButtons.push(b);
       return b;
     }
   });
-  map.addControl(new C());
+  var c = new C(); map.addControl(c); return c;
 }
-leftButton('Vị trí của tôi', function () { map.locate({ setView: true, maxZoom: 16 }); });
-leftButton('Rà soát', radar);
-leftButton('Báo cáo', function () {
+actionControl('⌖', 'Vị trí của tôi', function () { map.locate({ setView: true, maxZoom: 16 }); });
+actionControl('◉', 'Rà soát', radar);
+actionControl('⚑', 'Báo cáo', function () {
   if (!REPORT_URL) { toast('Chưa có link biểu mẫu báo cáo.', 3000, 'err'); return; }
   window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
 });
-
-map.on('locationfound', function (e) {
-  myLL = e.latlng;
-  if (myCircle) map.removeLayer(myCircle);
-  if (myMarker) map.removeLayer(myMarker);
-  myCircle = L.circle(e.latlng, { radius: e.accuracy }).addTo(map);
-  myMarker = L.marker(e.latlng).addTo(map)
-    .bindPopup('Bạn đang ở đây (sai số khoảng ' + Math.round(e.accuracy) + ' m)').openPopup();
+map.on('click', collapseActions);
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('.map-action') && !e.target.closest('.settings-icon') && !e.target.closest('.tool-toggle')) collapseAllExcept(null);
+  if (!e.target.closest('.tools-box')) {
+    adminToolsOpen = false;
+    if (toolsWrap) toolsWrap.hidden = true;
+    if (toolToggle) toolToggle.setAttribute('aria-expanded','false');
+  }
 });
-map.on('locationerror', function () {
-  toast('Không lấy được vị trí. Hãy bật định vị và cho phép trình duyệt truy cập.', 4000, 'err');
-});
+introButtons(actionButtons);
 
 // =====================================================
-//  NÚT BÊN PHẢI = CÔNG CỤ (đăng nhập + admin)
+//  ĐĂNG NHẬP VÀ CÔNG CỤ ADMIN
 // =====================================================
-var loginBtn, logoutBtn, authInfo, toolsWrap, btnQuick, btnCoord, btnSeed, settingsBtn;
-
+var loginBtn, logoutBtn, authInfo, toolsWrap, btnQuick, btnCoord, btnSeed, settingsBtn, toolToggle;
+var adminToolsOpen = false, adminIntroShown = false;
 function setPlacing(v) {
   placing = v;
   $('map').classList.toggle('placing', v);
@@ -761,40 +1073,60 @@ function setPlacing(v) {
   }
   if (v) toast('Bấm lên bản đồ để đặt gim. Bấm lại nút hoặc nhấn Esc để hủy.', 4000, 'info');
 }
-
 function updateAuthUI() {
   if (!loginBtn) return;
   loginBtn.hidden = !!currentUser;
   logoutBtn.hidden = !currentUser;
   authInfo.hidden = !currentUser;
-  authInfo.textContent = currentUser ? ((isAdmin ? 'Admin: ' : 'Không có quyền: ') + currentUser.email) : '';
-  toolsWrap.hidden = !isAdmin;
+  authInfo.textContent = currentUser ? (currentUser.email || 'Đã đăng nhập') : '';
+  if (!isAdmin) adminToolsOpen = false;
+  toolsWrap.hidden = !isAdmin || !adminToolsOpen;
+  toolToggle.hidden = !isAdmin;
+  toolToggle.setAttribute('aria-expanded', adminToolsOpen ? 'true' : 'false');
   if (settingsBtn) settingsBtn.hidden = !isAdmin;
   if (!isAdmin && $('settingsDlg').open) $('settingsDlg').close();
   btnSeed.hidden = !(isAdmin && points.length === 0);
+  if (isAdmin && !adminIntroShown && btnQuick && settingsBtn) {
+    adminIntroShown = true;
+    introButtons([btnQuick, btnCoord, btnSeed, settingsBtn]);
+  }
 }
-
 var Tools = L.Control.extend({
   options: { position: 'topright' },
   onAdd: function () {
     var box = L.DomUtil.create('div', 'tools-box');
-    L.DomEvent.disableClickPropagation(box);
-    L.DomEvent.disableScrollPropagation(box);
-
-    authInfo = el('div', 'who'); authInfo.hidden = true;
-    loginBtn = el('button', 'btn', 'Đăng nhập Admin');
+    L.DomEvent.disableClickPropagation(box); L.DomEvent.disableScrollPropagation(box);
+    toolToggle = el('button', 'tool-toggle', '⚙');
+    toolToggle.type = 'button'; toolToggle.setAttribute('aria-label', 'Mở công cụ quản trị'); toolToggle.title = 'Công cụ quản trị';
+    toolToggle.hidden = true;
     toolsWrap = el('div', 'admin-tools'); toolsWrap.hidden = true;
-    btnQuick = el('button', 'btn', 'Gim nhanh'); btnQuick.setAttribute('aria-pressed', 'false');
-    btnCoord = el('button', 'btn', 'Thêm tọa độ');
-    btnSeed = el('button', 'btn', 'Nạp 3 điểm mẫu'); btnSeed.hidden = true;
-    logoutBtn = el('button', 'btn', 'Đăng xuất'); logoutBtn.hidden = true;
-    [loginBtn, btnQuick, btnCoord, btnSeed, logoutBtn].forEach(function (b) { b.type = 'button'; });
-    [btnQuick, btnCoord, btnSeed].forEach(function (b) { toolsWrap.appendChild(b); });
-    box.appendChild(authInfo);
-    box.appendChild(loginBtn);
-    box.appendChild(toolsWrap);
-    box.appendChild(logoutBtn);
-
+    authInfo = el('div', 'who');
+    loginBtn = el('button', 'btn', 'Đăng nhập'); loginBtn.setAttribute('aria-label','Đăng nhập bằng Google');
+    logoutBtn = el('button', 'btn', 'Đăng xuất'); logoutBtn.setAttribute('aria-label','Đăng xuất tài khoản'); logoutBtn.hidden = true;
+    btnQuick = el('button', 'map-action', '<>');
+    btnQuick.innerHTML = '<span class="action-icon" aria-hidden="true">＋</span><span class="action-label">Gim nhanh</span>';
+    btnQuick.setAttribute('aria-label','Gim nhanh'); btnQuick.setAttribute('aria-pressed','false');
+    btnCoord = el('button', 'map-action');
+    btnCoord.innerHTML = '<span class="action-icon" aria-hidden="true">⌖</span><span class="action-label">Thêm tọa độ</span>';
+    btnCoord.setAttribute('aria-label','Thêm tọa độ');
+    btnSeed = el('button', 'map-action');
+    btnSeed.innerHTML = '<span class="action-icon" aria-hidden="true">＋</span><span class="action-label">Nạp 3 điểm mẫu</span>';
+    btnSeed.setAttribute('aria-label','Nạp 3 điểm mẫu'); btnSeed.hidden = true;
+    [loginBtn,logoutBtn,btnQuick,btnCoord,btnSeed].forEach(function (b) { b.type='button'; });
+    toolsWrap.appendChild(btnQuick); toolsWrap.appendChild(btnCoord); toolsWrap.appendChild(btnSeed);
+    box.appendChild(toolToggle); box.appendChild(toolsWrap);
+    loginBtn.className = 'btn';
+    var authBox = L.DomUtil.create('div','auth-mini');
+    authBox.appendChild(authInfo); authBox.appendChild(loginBtn); authBox.appendChild(logoutBtn);
+    // Hộp đăng nhập nằm ở góc dưới trái; không chiếm chỗ cụm công cụ trên phải
+    var AuthCtl = L.Control.extend({ options:{position:'bottomleft'}, onAdd:function(){ L.DomEvent.disableClickPropagation(authBox); return authBox; }});
+    map.addControl(new AuthCtl());
+    toolToggle.addEventListener('click', function () {
+      collapseAllExcept(null);
+      adminToolsOpen = !adminToolsOpen;
+      toolsWrap.hidden = !adminToolsOpen;
+      toolToggle.setAttribute('aria-expanded', adminToolsOpen ? 'true':'false');
+    });
     loginBtn.addEventListener('click', function () {
       if (!auth) { toast('Website chưa được cấu hình Firebase nên chưa đăng nhập được.', 4000, 'err'); return; }
       var provider = new firebase.auth.GoogleAuthProvider();
@@ -802,32 +1134,33 @@ var Tools = L.Control.extend({
       auth.signInWithPopup(provider).catch(function (err) {
         if (err && err.code === 'auth/popup-blocked') { auth.signInWithRedirect(provider); return; }
         if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) return;
-        console.error(err);
-        toast('Đăng nhập chưa thành công: ' + ((err && err.message) || err), 5000, 'err');
+        console.error(err); toast('Đăng nhập chưa thành công: ' + ((err && err.message) || err), 5000, 'err');
       });
     });
     logoutBtn.addEventListener('click', function () { if (auth) auth.signOut(); });
-    btnQuick.addEventListener('click', function () { setPlacing(!placing); });
-    btnCoord.addEventListener('click', function () {
-      setPlacing(false);
-      $('coordInput').value = ''; $('coordErr').textContent = '';
-      $('coordDlg').showModal();
-      $('coordInput').focus();
+    function twoStep(btn, run) {
+      btn.addEventListener('click', function () {
+        if (!btn.classList.contains('expanded')) {
+          collapseAllExcept(btn);
+          btn.classList.add('expanded');
+        } else { collapseAllExcept(null); run(); }
+      });
+    }
+    twoStep(btnQuick, function(){setPlacing(!placing);});
+    twoStep(btnCoord, function(){
+      setPlacing(false); $('coordInput').value=''; $('coordErr').textContent='';
+      $('coordDlg').showModal(); $('coordInput').focus();
     });
-    btnSeed.addEventListener('click', function () {
+    twoStep(btnSeed, function(){
       if (!isAdmin || !db || points.length) return;
       if (!confirm('Nạp 3 điểm mẫu vào cơ sở dữ liệu?')) return;
-      btnSeed.disabled = true;
-      var batch = db.batch();
-      SEED.forEach(function (s) {
-        var data = {}; Object.keys(s).forEach(function (k) { if (k !== 'id') data[k] = s[k]; });
-        data.updatedAt = serverTs();
-        batch.set(db.collection('diem').doc(s.id), data);
+      btnSeed.disabled = true; var batch = db.batch();
+      SEED.forEach(function (item) {
+        var data = {}; Object.keys(item).forEach(function (k) { if (k !== 'id') data[k] = item[k]; });
+        data.updatedAt = serverTs(); batch.set(db.collection('diem').doc(item.id), data);
       });
-      batch.commit()
-        .then(function () { toast('Đã nạp 3 điểm mẫu.', 3000, 'info'); })
-        .catch(writeError)
-        .then(function () { btnSeed.disabled = false; });
+      batch.commit().then(function(){toast('Đã nạp 3 điểm mẫu.',3000,'info');})
+        .catch(writeError).then(function(){btnSeed.disabled=false;});
     });
     return box;
   }
@@ -838,17 +1171,27 @@ map.addControl(new Tools());
 var SettingsCtl = L.Control.extend({
   options: { position: 'bottomright' },
   onAdd: function () {
-    settingsBtn = L.DomUtil.create('button', 'map-btn');
-    settingsBtn.type = 'button';
-    settingsBtn.textContent = 'Cài đặt';
+    settingsBtn = L.DomUtil.create('button', 'settings-icon');
+    settingsBtn.type = 'button'; settingsBtn.textContent = '⚙';
+    settingsBtn.setAttribute('aria-label','Cài đặt hiển thị'); settingsBtn.title='Cài đặt';
     settingsBtn.hidden = true;
     L.DomEvent.disableClickPropagation(settingsBtn);
-    settingsBtn.addEventListener('click', function () { showUi(); $('settingsDlg').showModal(); });
+    settingsBtn.addEventListener('click', function () {
+      if (!settingsBtn.classList.contains('expanded')) {
+        collapseAllExcept(settingsBtn);
+        settingsBtn.classList.add('expanded'); settingsBtn.textContent = 'Cài đặt';
+        settingsBtn.style.width = 'auto'; settingsBtn.style.padding = '8px 13px';
+        settingsBtn.style.fontSize = '.84rem'; settingsBtn.style.fontWeight = '700';
+      } else {
+        settingsBtn.classList.remove('expanded'); settingsBtn.textContent = '⚙';
+        settingsBtn.style.width = ''; settingsBtn.style.padding = ''; settingsBtn.style.fontSize = ''; settingsBtn.style.fontWeight = '';
+        showUi(); $('settingsDlg').showModal();
+      }
+    });
     return settingsBtn;
   }
 });
 map.addControl(new SettingsCtl());
-
 function showUi() {
   $('scaleVal').textContent = Math.round(ui.scale * 100) + '%';
   $('widthVal').textContent = ui.width + ' px';
@@ -888,6 +1231,32 @@ function submitCoord() {
 $('coordOk').addEventListener('click', submitCoord);
 $('coordCancel').addEventListener('click', function () { $('coordDlg').close(); });
 $('coordInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitCoord(); });
+
+$('headerArrow').addEventListener('click', toggleHeaderMenu);
+$('menuMap').addEventListener('click', function () { closeNewsPanel(); $('headerMenu').classList.remove('open'); });
+$('menuNews').addEventListener('click', openNewsPanel);
+$('newsBack').addEventListener('click', closeNewsPanel);
+$('newsForm').addEventListener('submit', function (e) { e.preventDefault(); openNewsSearch(); });
+document.querySelectorAll('.news-tab').forEach(function (b) {
+  b.addEventListener('click', function () { setNewsSite(b.getAttribute('data-site')); });
+});
+document.querySelectorAll('.news-hint').forEach(function (b) {
+  b.setAttribute('aria-label', 'Tìm tin: ' + b.getAttribute('data-query'));
+  b.addEventListener('click', function () { $('newsQuery').value = b.getAttribute('data-query'); openNewsSearch($('newsQuery').value); });
+});
+document.querySelectorAll('input[name="newsMode"]').forEach(function (r) {
+  r.addEventListener('change', function () {
+    var selected = document.querySelector('input[name="newsMode"]:checked');
+    $('googleHint').hidden = !selected || selected.value !== 'google';
+  });
+});
+setNewsSite('qn');
+window.addEventListener('popstate', function () { closeNewsPanel(true); });
+window.addEventListener('pageshow', function () { closeNewsPanel(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && $('newsPanel').classList.contains('open')) { closeNewsPanel(); e.stopPropagation(); }
+});
+
 
 // =====================================================
 //  KẾT NỐI FIREBASE (đăng nhập Google + Firestore)
