@@ -50,6 +50,7 @@
     color: #fff;
     box-shadow: 0 2px 8px rgba(20, 83, 45, .22);
     box-sizing: border-box;
+    overflow: visible;
   }
   @media (min-width: 768px) {
     header {
@@ -59,9 +60,66 @@
       padding: 10px 20px 18px;
     }
   }
-  header h1 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.25; }
-  header p { margin: 2px 0 0; font-size: .76rem; line-height: 1.3; color: #dcfce7; }
-  header .status { font-size: .74rem; color: #fecaca; font-weight: 600; }
+  header h1 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.25; position: relative; z-index: 2; }
+  header p { margin: 2px 0 0; font-size: .76rem; line-height: 1.3; color: #dcfce7; position: relative; z-index: 2; }
+  header .status { font-size: .74rem; color: #fecaca; font-weight: 600; position: relative; z-index: 2; }
+
+  /* Trang trí nền thời tiết động phía sau khung xanh (tự đổi theo giờ & vị trí Trà Bồng) */
+  .header-weather-decor {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .hwd-badge {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .24);
+    color: #f0fdf4;
+    font-size: .72rem;
+    font-weight: 700;
+    backdrop-filter: blur(4px);
+    pointer-events: auto;
+    cursor: pointer;
+    transition: background var(--motion-fast) ease, transform var(--motion-fast) ease;
+  }
+  .hwd-badge:hover { background: rgba(255, 255, 255, .24); }
+  .hwd-icons {
+    position: absolute;
+    inset: 0;
+    opacity: .24;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 128px;
+    gap: 14px;
+    font-size: 1.55rem;
+  }
+  .hwd-ico-float {
+    animation: hwdFloat 3.8s ease-in-out infinite;
+    display: inline-block;
+  }
+  .hwd-ico-float:nth-child(2) { animation-delay: 1.1s; font-size: 1.2rem; }
+  .hwd-ico-float:nth-child(3) { animation-delay: 2.1s; font-size: 1.35rem; }
+  @keyframes hwdFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-4px) rotate(4deg); }
+  }
+  @media (max-width: 520px) {
+    .hwd-icons { padding-right: 105px; font-size: 1.25rem; gap: 8px; }
+    .hwd-badge { padding: 3px 8px; font-size: .68rem; right: 8px; }
+    header h1 { padding-right: 105px; font-size: .92rem; }
+  }
 
   /* Nút mũi tên ở chính giữa mép dưới khung xanh */
   .header-arrow-btn {
@@ -102,7 +160,7 @@
     border: 1px solid #bbf7d0;
     border-radius: 14px;
     padding: 8px;
-    min-width: 240px;
+    min-width: 260px;
     max-width: calc(100vw - 24px);
     box-shadow: 0 10px 26px rgba(15, 23, 42, .22);
     display: flex;
@@ -209,6 +267,351 @@
     margin-bottom: 14px;
     box-shadow: 0 6px 18px rgba(15, 23, 42, .08);
   }
+
+  /* =====================================================
+     CỬA SỔ DỰ BÁO THỜI TIẾT & MƯA BÃO QUẢNG NGÃI
+     ===================================================== */
+  .weather-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 1610;
+    background: linear-gradient(165deg, #e0f2fe 0%, #f0f9ff 48%, #ecfdf5 100%);
+    overflow-y: auto;
+    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform var(--motion-med) cubic-bezier(.22, .61, .36, 1), opacity var(--motion-fast) ease, visibility var(--motion-med), background 380ms ease;
+  }
+  .weather-drawer.open {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+  }
+  .weather-drawer.storm-mode {
+    background: linear-gradient(165deg, #0f172a 0%, #1e293b 46%, #334155 100%);
+    color: #f8fafc;
+  }
+  .weather-drawer.storm-mode .news-title {
+    color: #f8fafc;
+  }
+  .weather-drawer.storm-mode .news-card {
+    background: rgba(15, 23, 42, .86);
+    border-color: rgba(148, 163, 184, .28);
+    color: #f1f5f9;
+  }
+  .weather-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(148, 163, 184, .35);
+    backdrop-filter: blur(6px);
+  }
+  .weather-drawer.storm-mode .weather-mode-switch {
+    background: rgba(30, 41, 59, .85);
+    border-color: rgba(148, 163, 184, .3);
+  }
+  .w-mode-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    background: transparent;
+    color: #1e293b;
+    font: inherit;
+    font-size: .88rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background var(--motion-fast) ease, color var(--motion-fast) ease, transform var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
+  }
+  .weather-drawer.storm-mode .w-mode-btn {
+    color: #cbd5e1;
+  }
+  .w-mode-btn.active[data-wmode="forecast"] {
+    background: #0284c7;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, .3);
+  }
+  .w-mode-btn.active[data-wmode="storm"] {
+    background: linear-gradient(135deg, #dc2626 0%, #b45309 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, .38);
+  }
+  .w-panel-anim {
+    animation: wPanelSlide 280ms cubic-bezier(.22, .61, .36, 1);
+  }
+  @keyframes wPanelSlide {
+    from { opacity: 0; transform: translateY(10px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Thanh chọn khu vực / xã Quảng Ngãi + nút dẫn thẳng tới web dự báo */
+  .w-loc-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .w-loc-select {
+    flex: 1 1 220px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 11px;
+    border: 1.5px solid #0284c7;
+    background: #ffffff;
+    color: #0f172a;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .weather-drawer.storm-mode .w-loc-select {
+    background: #1e293b;
+    color: #f8fafc;
+    border-color: #38bdf8;
+  }
+  .w-ext-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 11px;
+    background: #1d4ed8;
+    color: #ffffff !important;
+    text-decoration: none;
+    font-size: .84rem;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(29, 78, 216, .25);
+    white-space: nowrap;
+  }
+  .w-ext-link:hover { background: #1e40af; }
+  .w-refresh-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 11px;
+    border: 1px solid #94a3b8;
+    background: #f8fafc;
+    color: #0f172a;
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .w-refresh-btn:hover { background: #e2e8f0; }
+
+  /* Thẻ thời tiết hiện tại */
+  .w-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 1px solid #bae6fd;
+  }
+  .w-temp-main {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #0284c7;
+    line-height: 1;
+  }
+  .w-feels {
+    margin-top: 4px;
+    font-size: .84rem;
+    color: #334155;
+    font-weight: 600;
+  }
+  .w-cond-box {
+    text-align: right;
+  }
+  .w-cond-ico {
+    font-size: 2.6rem;
+    line-height: 1.1;
+  }
+  .w-cond-text {
+    font-size: .92rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .w-sun-row {
+    font-size: .78rem;
+    color: #475569;
+    margin-top: 4px;
+  }
+  .w-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .w-metric-item {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+  }
+  .w-metric-lbl {
+    display: block;
+    font-size: .74rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+  .w-metric-val {
+    display: block;
+    font-size: .92rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 2px;
+  }
+
+  /* Dải dự báo theo giờ trong ngày (cuộn ngang) */
+  .w-hourly-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 6px 2px 8px;
+    scrollbar-width: thin;
+  }
+  .w-hour-card {
+    flex: 0 0 auto;
+    min-width: 84px;
+    padding: 9px 8px;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    text-align: center;
+    font-size: .78rem;
+  }
+  .w-hour-card.now-hour {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, .18);
+  }
+  .w-hour-time { font-weight: 800; color: #0f172a; }
+  .w-hour-ico { font-size: 1.45rem; margin: 4px 0; }
+  .w-hour-temp { font-weight: 800; color: #0284c7; }
+  .w-hour-rain { color: #1d4ed8; font-weight: 700; margin-top: 2px; font-size: .74rem; }
+  .w-hour-desc { color: #475569; font-size: .7rem; margin-top: 2px; }
+
+  /* Lưới dự báo nhiều ngày tới */
+  .w-daily-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .w-day-card {
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: #e0f2fe;
+    border: 1px solid #7dd3fc;
+    text-align: center;
+    font-size: .8rem;
+  }
+  .w-day-name { font-weight: 800; color: #0f172a; }
+  .w-day-date { font-size: .74rem; color: #334155; }
+  .w-day-ico { font-size: 1.65rem; margin: 4px 0; }
+  .w-day-temp { font-weight: 800; color: #0f172a; }
+  .w-day-rain { font-size: .75rem; color: #1d4ed8; font-weight: 700; margin-top: 2px; }
+
+  /* Giao diện Tab 2: Phân tích & Dự báo mưa bão */
+  .storm-banner {
+    padding: 14px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    border: 1.5px solid #475569;
+  }
+  .storm-banner.lvl-low {
+    background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+    border-color: #34d399;
+    color: #ecfdf5;
+  }
+  .storm-banner.lvl-med {
+    background: linear-gradient(135deg, #78350f 0%, #92400e 100%);
+    border-color: #fbbf24;
+    color: #fffbeb;
+  }
+  .storm-banner.lvl-high {
+    background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+    border-color: #f87171;
+    color: #fef2f2;
+  }
+  .storm-banner-title {
+    margin: 0 0 6px;
+    font-size: 1.02rem;
+    font-weight: 800;
+  }
+  .storm-banner-desc {
+    margin: 0;
+    font-size: .86rem;
+    line-height: 1.45;
+  }
+  .storm-action-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, .24);
+    font-size: .83rem;
+    line-height: 1.45;
+  }
+  .storm-map-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: none;
+    background: #ffffff;
+    color: #0f172a;
+    font: inherit;
+    font-size: .84rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .storm-map-cta:hover { background: #f1f5f9; }
+  .storm-slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .storm-slot-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: rgba(30, 41, 59, .92);
+    border: 1px solid rgba(148, 163, 184, .28);
+    font-size: .82rem;
+  }
+  .storm-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .storm-pill.p-high { background: #dc2626; color: #fff; }
+  .storm-pill.p-med { background: #d97706; color: #fff; }
+  .storm-pill.p-low { background: #059669; color: #fff; }
+
   .news-tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -411,6 +814,9 @@
     color: #475569;
     text-align: center;
   }
+  .weather-drawer.storm-mode .news-foot-note {
+    color: #cbd5e1;
+  }
   .back-map-fixed {
     position: fixed;
     right: 16px;
@@ -540,6 +946,10 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+  @media (max-height: 640px) {
+    .left-stack { gap: 6px; }
+    .left-stack .two-step-btn { min-height: 40px; min-width: 40px; }
   }
 
   /* Bảng nổi cho Phân loại & Rà soát bên cột trái */
@@ -1720,6 +2130,13 @@
 </head>
 <body>
 <header>
+  <div class="header-weather-decor" aria-hidden="true">
+    <div id="headerWeatherIcons" class="hwd-icons"></div>
+    <button type="button" id="headerWeatherPill" class="hwd-badge" title="Mở cửa sổ Dự báo thời tiết Trà Bồng">
+      <span id="hwdPillIcon">⛅</span>
+      <span id="hwdPillText">Trà Bồng · --°</span>
+    </button>
+  </div>
   <h1>Bản đồ an toàn đường đến trường - Trà Bồng</h1>
   <p>Bản thử nghiệm. Dữ liệu chưa được xác minh.</p>
   <p id="connectionStatus" class="status" hidden></p>
@@ -1735,11 +2152,121 @@
     <span aria-hidden="true">🗺️</span>
     <span>Bản đồ an toàn đường đến trường</span>
   </button>
+  <button type="button" id="menuWeatherBtn" class="menu-item">
+    <span aria-hidden="true">🌦️</span>
+    <span>Dự báo thời tiết &amp; mưa bão</span>
+  </button>
   <button type="button" id="menuNewsBtn" class="menu-item">
     <span aria-hidden="true">📰</span>
     <span>Tin tức</span>
   </button>
 </nav>
+
+<!-- CỬA SỔ DỰ BÁO THỜI TIẾT & PHÂN TÍCH MƯA BÃO -->
+<section id="weatherDrawer" class="weather-drawer" aria-label="Cửa sổ Dự báo thời tiết Quảng Ngãi" aria-hidden="true" hidden>
+  <svg class="news-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#0284c7" fill-opacity="0.18" d="M0,32L60,37.3C120,43,240,53,360,53.3C480,53,600,43,720,37.3C840,32,960,32,1080,37.3C1200,43,1320,53,1380,58.7L1440,64L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,60,0L0,0Z"></path>
+  </svg>
+  <div class="news-container">
+    <div class="news-header-row">
+      <h2 class="news-title">Dự báo thời tiết Quảng Ngãi</h2>
+      <button type="button" id="weatherCloseTopBtn" class="news-close-btn" aria-label="Đóng cửa sổ thời tiết">Đóng</button>
+    </div>
+
+    <div class="weather-mode-switch" role="tablist" aria-label="Chuyển chế độ xem thời tiết">
+      <button type="button" class="w-mode-btn active" role="tab" aria-selected="true" data-wmode="forecast">
+        <span aria-hidden="true">⛅</span>
+        <span>Dự báo thời tiết</span>
+      </button>
+      <button type="button" class="w-mode-btn" role="tab" aria-selected="false" data-wmode="storm">
+        <span aria-hidden="true">⛈️</span>
+        <span>Dự báo mưa bão</span>
+      </button>
+    </div>
+
+    <div class="news-card">
+      <div class="w-loc-bar">
+        <select id="weatherLocationSelect" class="w-loc-select" aria-label="Chọn khu vực hoặc xã dự báo"></select>
+        <button type="button" id="weatherRefreshBtn" class="w-refresh-btn" title="Cập nhật lại số liệu mới nhất">↻ Cập nhật</button>
+        <a id="weatherDirectSiteLink" class="w-ext-link" href="https://dubaothoitiet.edu.vn/quang-ngai/tra-bong" target="_blank" rel="noopener noreferrer">
+          <span>Xem chi tiết trên web dự báo ↗</span>
+        </a>
+      </div>
+      <div id="weatherUpdatedMeta" style="font-size:.76rem; opacity:.82;">Đang tải dữ liệu thời tiết...</div>
+    </div>
+
+    <!-- MỤC 1: DỰ BÁO THỜI TIẾT CHI TIẾT -->
+    <div id="weatherForecastView" class="w-panel-anim">
+      <div class="news-card">
+        <div class="w-hero">
+          <div>
+            <div style="font-size:.82rem; font-weight:700; color:#0369a1; margin-bottom:4px;" id="wHeroLocLabel">Trà Bồng - Quảng Ngãi</div>
+            <div class="w-temp-main" id="wCurrentTemp">--°</div>
+            <div class="w-feels" id="wCurrentFeels">Cảm giác như --°</div>
+          </div>
+          <div class="w-cond-box">
+            <div class="w-cond-ico" id="wCurrentIcon">⛅</div>
+            <div class="w-cond-text" id="wCurrentDesc">Đang cập nhật</div>
+            <div class="w-sun-row" id="wSunTimes">Mặt trời mọc --:-- · Lặn --:--</div>
+          </div>
+        </div>
+
+        <div class="w-metrics-grid">
+          <div class="w-metric-item">
+            <span class="w-metric-lbl">Độ ẩm</span>
+            <span class="w-metric-val" id="wMetricHumidity">--%</span>
+          </div>
+          <div class="w-metric-item">
+            <span class="w-metric-lbl">Tốc độ gió</span>
+            <span class="w-metric-val" id="wMetricWind">-- m/s</span>
+          </div>
+          <div class="w-metric-item">
+            <span class="w-metric-lbl">Gió giật</span>
+            <span class="w-metric-val" id="wMetricGust">-- m/s</span>
+          </div>
+          <div class="w-metric-item">
+            <span class="w-metric-lbl">Lượng mưa giờ</span>
+            <span class="w-metric-val" id="wMetricRain">-- mm</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <strong style="display:block; margin-bottom:6px;">Dự báo thời tiết theo giờ (48 giờ tới)</strong>
+        <div id="wHourlyStrip" class="w-hourly-strip"></div>
+      </div>
+
+      <div class="news-card">
+        <strong style="display:block; margin-bottom:4px;">Dự báo những ngày tới (7 ngày)</strong>
+        <div id="wDailyGrid" class="w-daily-grid"></div>
+      </div>
+    </div>
+
+    <!-- MỤC 2: PHÂN TÍCH & DỰ BÁO MƯA BÃO -->
+    <div id="weatherStormView" class="w-panel-anim" hidden>
+      <div id="stormSummaryBanner" class="storm-banner lvl-low">
+        <h3 class="storm-banner-title" id="stormBannerTitle">Đang phân tích dữ liệu mưa bão...</h3>
+        <p class="storm-banner-desc" id="stormBannerDesc"></p>
+        <div class="storm-action-box" id="stormActionBox"></div>
+        <button type="button" id="stormGoMapBtn" class="storm-map-cta">🗺️ Mở bản đồ kiểm tra điểm nguy hiểm / lánh nạn</button>
+      </div>
+
+      <div class="news-card">
+        <strong style="display:block; margin-bottom:4px;">Khung giờ đáng chú ý trong 24–48 giờ tới</strong>
+        <p style="margin:0 0 8px; font-size:.78rem; opacity:.82;">Hệ thống tự động quét lượng mưa, xác suất mưa và gió giật từng giờ để chỉ ra mốc thời gian cần đề phòng.</p>
+        <div id="stormHourlyList" class="storm-slot-list"></div>
+      </div>
+
+      <div class="news-card">
+        <strong style="display:block; margin-bottom:4px;">Đánh giá xu hướng mưa lớn / dông bão theo ngày</strong>
+        <div id="stormDailyList" class="storm-slot-list"></div>
+      </div>
+    </div>
+
+    <p class="news-foot-note">Dữ liệu tự động cập nhật mỗi 1 giờ · Chỉ mang tính tham khảo, không thay thế bản tin của cơ quan khí tượng thủy văn.</p>
+  </div>
+  <button type="button" id="backFromWeatherBtn" class="back-map-fixed" aria-label="Quay lại bản đồ">↑ Quay lại bản đồ</button>
+</section>
 
 <section id="newsDrawer" class="news-drawer" aria-label="Cửa sổ Tin tức & cảnh báo thiên tai" aria-hidden="true" hidden>
   <svg class="news-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
@@ -1989,6 +2516,7 @@ var ADMIN_EMAILS = [
 
 var AUTO_ZOOM = 18;
 var REPORT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfLLPgQqs9jbSnQFiacrKb3VOltVoxO8GEcbrDdI7erdlZwSw/viewform';
+var FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfbESR2lD1WWwkyKDx0yj2ZlmGRYYLs-aSldGOXm7DXWNC7Lg/viewform?usp=dialog';
 var ADMIN_CONTACTS = [
   { phone: '0343285608', label: '0343 285 608' },
   { phone: '0399192627', label: '0399 192 627' }
@@ -2098,6 +2626,31 @@ var SUGGEST_KEYWORDS = [
   { label: 'mưa bão', icon: '🌧️' },
   { label: 'nước dâng', icon: '📈' },
   { label: 'Trà Bồng', icon: '📍' }
+];
+
+// Danh sách khu vực Quảng Ngãi & các xã khu vực Trà Bồng (sau sát nhập)
+var WEATHER_LOCATIONS = [
+  { id: 'tra_bong', name: 'Trà Bồng (Khu vực trung tâm)', lat: 15.271, lng: 108.452, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'quang_ngai', name: 'Toàn tỉnh Quảng Ngãi', lat: 15.121, lng: 108.804, url: 'https://dubaothoitiet.edu.vn/quang-ngai' },
+  { id: 'tra_son', name: 'Xã Trà Sơn (Trà Bồng)', lat: 15.265, lng: 108.468, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_thuy', name: 'Xã Trà Thủy (Trà Bồng)', lat: 15.252, lng: 108.415, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_hiep', name: 'Xã Trà Hiệp (Trà Bồng)', lat: 15.218, lng: 108.445, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_lam', name: 'Xã Trà Lâm (Trà Bồng)', lat: 15.205, lng: 108.485, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_phu', name: 'Xã Trà Phú (Trà Bồng)', lat: 15.278, lng: 108.535, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_binh', name: 'Xã Trà Bình (Trà Bồng)', lat: 15.285, lng: 108.565, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_giang', name: 'Xã Trà Giang (Trà Bồng)', lat: 15.302, lng: 108.482, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_tan', name: 'Xã Trà Tân (Trà Bồng)', lat: 15.325, lng: 108.448, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_bui', name: 'Xã Trà Bùi (Trà Bồng)', lat: 15.335, lng: 108.392, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_thanh', name: 'Xã Trà Thanh (Trà Bồng)', lat: 15.175, lng: 108.412, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_xinh', name: 'Xã Trà Xinh (Trà Bồng)', lat: 15.162, lng: 108.368, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_phong', name: 'Xã Trà Phong (Tây Trà cũ)', lat: 15.195, lng: 108.325, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'tra_tay', name: 'Xã Trà Tây (Trà Bồng)', lat: 15.215, lng: 108.285, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'huong_tra', name: 'Xã Hương Trà (Trà Bồng)', lat: 15.245, lng: 108.345, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'son_tra', name: 'Xã Sơn Trà (Trà Bồng)', lat: 15.148, lng: 108.312, url: 'https://dubaothoitiet.edu.vn/quang-ngai/tra-bong' },
+  { id: 'binh_son', name: 'Bình Sơn - Quảng Ngãi', lat: 15.312, lng: 108.758, url: 'https://dubaothoitiet.edu.vn/quang-ngai/binh-son' },
+  { id: 'son_tinh', name: 'Sơn Tịnh - Quảng Ngãi', lat: 15.165, lng: 108.765, url: 'https://dubaothoitiet.edu.vn/quang-ngai/son-tinh' },
+  { id: 'son_ha', name: 'Sơn Hà - Quảng Ngãi', lat: 15.042, lng: 108.472, url: 'https://dubaothoitiet.edu.vn/quang-ngai/son-ha' },
+  { id: 'son_tay', name: 'Sơn Tây - Quảng Ngãi', lat: 14.978, lng: 108.348, url: 'https://dubaothoitiet.edu.vn/quang-ngai/son-tay' }
 ];
 
 function dms(d, m, s) { return d + m / 60 + s / 3600; }
@@ -3063,7 +3616,6 @@ function attachPanelResizeHandle(handleBtn, panelEl) {
   function onMove(ev) {
     if (!dragging) return;
     var clientX = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
-    // Kéo sang trái (clientX giảm) -> mở rộng bảng; kéo sang phải -> thu hẹp bảng
     var delta = startX - clientX;
     var maxAllowed = Math.min(420, Math.round(window.innerWidth * 0.86));
     var nextW = Math.round(clamp(startW + delta, 210, Math.max(230, maxAllowed)));
@@ -3111,7 +3663,6 @@ function renderPanel(d) {
   L.DomEvent.on(root, 'keydown keyup keypress', L.DomEvent.stopPropagation);
   L.DomEvent.on(root, 'click dblclick mousedown touchstart contextmenu', L.DomEvent.stopPropagation);
 
-  // Tay nắm kéo góc trên bên trái chỉnh kích thước bảng
   var resizeHandle = el('button', 'panel-resize-handle');
   resizeHandle.type = 'button';
   resizeHandle.title = 'Kéo trái/phải để phóng to hoặc thu nhỏ bảng';
@@ -3120,7 +3671,6 @@ function renderPanel(d) {
   attachPanelResizeHandle(resizeHandle, root);
   root.appendChild(resizeHandle);
 
-  // Thanh nút tiện ích nhỏ góc trên: Xem phạm vi ảnh hưởng + Chia sẻ
   var topTools = el('div', 'panel-top-actions');
   var zoneBtn = el('button', 'panel-mini-tool', '⭕ Phạm vi (' + radius + 'm)');
   zoneBtn.type = 'button';
@@ -3141,12 +3691,10 @@ function renderPanel(d) {
   topTools.appendChild(shareBtn);
   root.appendChild(topTools);
 
-  // Họa tiết nền trang trí nhẹ theo thiên tai
   var decor = el('div', 'panel-decor-bg', theme.icon);
   decor.setAttribute('aria-hidden', 'true');
   root.appendChild(decor);
 
-  // Dải tem nhãn: Màu điểm + Mới/Cũ/Còn hoạt động + Khóa thời gian
   var badgeStrip = el('div', 'badge-strip');
   badgeStrip.appendChild(el('span', 'p-badge type-' + cfg.key, cfg.shortLabel));
   badgeStrip.appendChild(el('span', 'p-badge ' + fresh.cls, fresh.text));
@@ -3155,7 +3703,6 @@ function renderPanel(d) {
   }
   root.appendChild(badgeStrip);
 
-  // Tên thiên tai (hoặc tên nơi an toàn với điểm xanh lá)
   var h = el('h2');
   if (isAdmin && editing[d.id] === 'loai') {
     h.style.display = 'block';
@@ -3175,7 +3722,6 @@ function renderPanel(d) {
   }
   root.appendChild(h);
 
-  // Thanh lệnh hành động nhanh
   root.appendChild(el('div', 'action-command-bar cmd-' + cfg.key, cfg.cmd));
 
   var dl = el('dl');
@@ -3187,7 +3733,6 @@ function renderPanel(d) {
   addRow(dl, d, 'nenLam', effType === 'xanh_la' ? 'Thông tin / hướng dẫn' : 'Nên làm gì', 'textarea', d.nenLam, null, effType);
   addRow(dl, d, 'ngay', 'Cập nhật', 'date', fmtDate(d.ngay), null, effType);
 
-  // Tùy chọn riêng của Admin: Phạm vi ảnh hưởng (1-50m), Đổi loại màu điểm & Khóa chuyển đổi tự động
   if (isAdmin) {
     var dtRad = el('dt', null, 'Phạm vi ảnh hưởng (1–50 m)');
     dl.appendChild(dtRad);
@@ -3422,6 +3967,9 @@ function onPoints(list) {
   }
   if (myLL) checkUserInsideHazardZones(myLL);
   updateAuthUI();
+  if (weatherOpen && weatherDataCache[currentWeatherLocId]) {
+    renderStormAnalysis(weatherDataCache[currentWeatherLocId]);
+  }
 }
 
 function promptPointTypeForCoord(ll, customViTri) {
@@ -3741,7 +4289,6 @@ map.on('popupopen', function (e) {
   if (e.popup !== selectedPopup) {
     document.body.classList.add('popup-reading');
     showRefNotice();
-    // Tìm điểm tương ứng để bật vòng tròn phạm vi ảnh hưởng
     var srcMarker = e.popup && e.popup._source;
     var foundId = null;
     Object.keys(markers).forEach(function (id) {
@@ -4011,6 +4558,7 @@ var ICON_LOC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stro
 var ICON_RADAR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="12" x2="18.5" y2="5.5"/></svg>';
 var ICON_FILTER = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
 var ICON_REPORT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
+var ICON_FEEDBACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="13" y2="14"/></svg>';
 var ICON_QUICK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 var ICON_COORD = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>';
 var ICON_SEARCH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>';
@@ -4035,7 +4583,6 @@ var LeftCtl = L.Control.extend({
       radarPopoverEl.hidden = !willShow;
     }, 'Rà soát nguy hiểm hoặc nơi lánh nạn gần nhất');
 
-    // Bảng Rà soát nâng cấp
     radarPopoverEl = el('div', 'floating-popover-card');
     radarPopoverEl.hidden = true;
     var rHead = el('div', 'fpc-head');
@@ -4069,7 +4616,6 @@ var LeftCtl = L.Control.extend({
     radarResultBoxEl.hidden = true;
     radarPopoverEl.appendChild(radarResultBoxEl);
 
-    // Nút Phân loại (nằm dưới Rà soát, trên Báo cáo)
     var bFilter = makeTwoStepBtn('Phân loại', ICON_FILTER, function () {
       var willShow = filterPopoverEl.hidden;
       closeLeftPopovers();
@@ -4118,12 +4664,27 @@ var LeftCtl = L.Control.extend({
       openReportDialog();
     }, 'Mở cửa sổ báo cáo điểm nguy hiểm');
 
+    var bFeedback = makeTwoStepBtn('Góp ý', ICON_FEEDBACK, function () {
+      closeLeftPopovers();
+      if (!FEEDBACK_URL) {
+        toast('Chưa cấu hình đường dẫn biểu mẫu góp ý.', 3200, 'err');
+        return;
+      }
+      var win = window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer');
+      if (win) {
+        toast('Đang mở biểu mẫu góp ý trong tab mới...', 2600, 'info');
+      } else {
+        toast('Trình duyệt đã chặn cửa sổ bật lên. Vui lòng cho phép pop-up để mở biểu mẫu góp ý.', 4200, 'err');
+      }
+    }, 'Gửi góp ý, phản hồi về bản đồ (Google Form)');
+
     wrap.appendChild(bLoc);
     wrap.appendChild(bRadar);
     wrap.appendChild(radarPopoverEl);
     wrap.appendChild(bFilter);
     wrap.appendChild(filterPopoverEl);
     wrap.appendChild(bReport);
+    wrap.appendChild(bFeedback);
     return wrap;
   }
 });
@@ -4397,299 +4958,753 @@ document.addEventListener('click', function () {
 });
 
 // =====================================================
-//  MENU MŨI TÊN & CỬA SỔ TIN TỨC
+//  DỰ BÁO THỜI TIẾT & MƯA BÃO (TỰ CẬP NHẬT MỖI 1 GIỜ + DECOR HEADER)
 // =====================================================
-var menuOpen = false;
-var newsOpen = false;
-var activeSite = 'qng';
-var searchMode = 'site';
-var preferQN = true;
-var pushedNewsHistory = false;
+var WEATHER_CACHE_PREFIX = 'trabong_weather_v1_';
+var WEATHER_CACHE_TTL_MS = 3600 * 1000; // Tự động làm mới mỗi 1 tiếng
+var weatherOpen = false;
+var weatherMode = 'forecast'; // 'forecast' | 'storm'
+var currentWeatherLocId = 'tra_bong';
+var weatherDataCache = {};
+var pushedWeatherHistory = false;
 
-function syncArrowIcon() {
-  var btn = $('headerArrowBtn');
-  var active = menuOpen || newsOpen;
-  btn.classList.toggle('open', active);
-  btn.setAttribute('aria-expanded', active ? 'true' : 'false');
+function getWeatherLocById(id) {
+  for (var i = 0; i < WEATHER_LOCATIONS.length; i++) {
+    if (WEATHER_LOCATIONS[i].id === id) return WEATHER_LOCATIONS[i];
+  }
+  return WEATHER_LOCATIONS[0];
 }
 
+function wmoWeatherInfo(code, isDay) {
+  var c = Number(code);
+  if (c === 0) {
+    return isDay === 0
+      ? { text: 'Trời quang', icon: '🌙', bgIcons: ['🌙', '✨', '☁️'], kind: 'clear' }
+      : { text: 'Bầu trời quang đãng', icon: '☀️', bgIcons: ['☀️', '🌤️', '☀️'], kind: 'clear' };
+  }
+  if (c === 1 || c === 2) {
+    return { text: 'Mây thưa / Nắng nhẹ', icon: isDay === 0 ? '☁️' : '⛅', bgIcons: ['⛅', '☀️', '☁️'], kind: 'partly' };
+  }
+  if (c === 3) {
+    return { text: 'Nhiều mây', icon: '☁️', bgIcons: ['☁️', '🌥️', '☁️'], kind: 'cloudy' };
+  }
+  if (c === 45 || c === 48) {
+    return { text: 'Sương mù', icon: '🌫️', bgIcons: ['🌫️', '☁️', '🌫️'], kind: 'fog' };
+  }
+  if (c >= 51 && c <= 57) {
+    return { text: 'Mưa phùn nhẹ', icon: '🌦️', bgIcons: ['🌦️', '💧', '☁️'], kind: 'light_rain' };
+  }
+  if (c === 61 || c === 80) {
+    return { text: 'Mưa nhẹ', icon: '🌦️', bgIcons: ['🌧️', '💧', '🌦️'], kind: 'light_rain' };
+  }
+  if (c === 63 || c === 81) {
+    return { text: 'Mưa vừa', icon: '🌧️', bgIcons: ['🌧️', '💧', '🌧️'], kind: 'rain' };
+  }
+  if (c === 65 || c === 66 || c === 67 || c === 82) {
+    return { text: 'Mưa to / Mưa lớn', icon: '⛈️', bgIcons: ['🌧️', '💦', '⛈️'], kind: 'heavy_rain' };
+  }
+  if (c >= 95) {
+    return { text: 'Mưa dông / Giông mạnh', icon: '⛈️', bgIcons: ['⛈️', '⚡', '🌧️'], kind: 'storm' };
+  }
+  return { text: 'Có mây', icon: '⛅', bgIcons: ['⛅', '☁️', '🌤️'], kind: 'partly' };
+}
+
+function fmtHourLabel(isoStr) {
+  var m = /T(\d{2}):(\d{2})/.exec(String(isoStr || ''));
+  if (!m) return isoStr || '';
+  var hh = Number(m[1]);
+  var suffix = hh >= 12 ? 'PM' : 'AM';
+  var h12 = hh % 12;
+  if (h12 === 0) h12 = 12;
+  return h12 + ':00 ' + suffix;
+}
+
+function fmtDayShort(isoDate) {
+  var d = parseISODate(isoDate);
+  if (!d) return { dayName: '', dateStr: isoDate };
+  var days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  var todayStr = todayISO();
+  return {
+    dayName: isoDate === todayStr ? 'Hôm nay' : days[d.getDay()],
+    dateStr: pad(d.getDate()) + '/' + pad(d.getMonth() + 1)
+  };
+}
+
+function findCurrentHourIndex(hourlyTimes) {
+  if (!Array.isArray(hourlyTimes) || !hourlyTimes.length) return 0;
+  var now = new Date();
+  var curPrefix = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + 'T' + pad(now.getHours());
+  for (var i = 0; i < hourlyTimes.length; i++) {
+    if (String(hourlyTimes[i]).indexOf(curPrefix) === 0) return i;
+  }
+  return 0;
+}
+
+function updateHeaderWeatherDecor(data) {
+  if (!data || !data.hourly || !data.hourly.time) return;
+  var idx = findCurrentHourIndex(data.hourly.time);
+  var h = data.hourly;
+  var temp = h.temperature_2m && h.temperature_2m[idx] != null
+    ? Math.round(Number(h.temperature_2m[idx]) * 10) / 10
+    : (data.current && data.current.temperature_2m != null ? Math.round(Number(data.current.temperature_2m) * 10) / 10 : '--');
+  var code = h.weather_code && h.weather_code[idx] != null
+    ? h.weather_code[idx]
+    : (data.current ? data.current.weather_code : 1);
+  var isDay = (data.current && data.current.is_day != null) ? data.current.is_day : 1;
+  var info = wmoWeatherInfo(code, isDay);
+
+  $('hwdPillIcon').textContent = info.icon;
+  $('hwdPillText').textContent = 'Trà Bồng · ' + temp + '°';
+
+  var iconsBox = $('headerWeatherIcons');
+  iconsBox.innerHTML = '';
+  info.bgIcons.forEach(function (ic) {
+    iconsBox.appendChild(el('span', 'hwd-ico-float', ic));
+  });
+}
+
+function fetchWeatherForLocation(locId, forceRefresh) {
+  var loc = getWeatherLocById(locId);
+  var storageKey = WEATHER_CACHE_PREFIX + loc.id;
+  var nowMs = Date.now();
+
+  if (!forceRefresh) {
+    if (weatherDataCache[loc.id] && (nowMs - weatherDataCache[loc.id]._fetchedAt) < WEATHER_CACHE_TTL_MS) {
+      return Promise.resolve(weatherDataCache[loc.id]);
+    }
+    try {
+      var saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+      if (saved && saved._fetchedAt && (nowMs - saved._fetchedAt) < WEATHER_CACHE_TTL_MS) {
+        weatherDataCache[loc.id] = saved;
+        return Promise.resolve(saved);
+      }
+    } catch (e) {}
+  }
+
+  var apiUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat +
+    '&longitude=' + loc.lng +
+    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_gusts_10m' +
+    '&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max' +
+    '&wind_speed_unit=ms&timezone=Asia%2FBangkok&forecast_days=7';
+
+  return fetch(apiUrl)
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (json) {
+      json._fetchedAt = Date.now();
+      weatherDataCache[loc.id] = json;
+      try { localStorage.setItem(storageKey, JSON.stringify(json)); } catch (e) {}
+      if (loc.id === 'tra_bong') updateHeaderWeatherDecor(json);
+      return json;
+    });
+}
+
+function renderWeatherForecastUI(loc, data) {
+  $('wHeroLocLabel').textContent = loc.name;
+  $('weatherDirectSiteLink').href = loc.url;
+
+  var fetchedTime = data._fetchedAt ? new Date(data._fetchedAt) : new Date();
+  $('weatherUpdatedMeta').textContent = 'Cập nhật lúc ' + pad(fetchedTime.getHours()) + ':' + pad(fetchedTime.getMinutes()) +
+    ' (tự làm mới mỗi 1 giờ) · Nguồn dữ liệu khí tượng tham khảo';
+
+  var cur = data.current || {};
+  var h = data.hourly || {};
+  var curIdx = findCurrentHourIndex(h.time || []);
+  var tempNow = cur.temperature_2m != null ? Number(cur.temperature_2m).toFixed(1) : '--';
+  var feelsNow = cur.apparent_temperature != null ? Number(cur.apparent_temperature).toFixed(1) : '--';
+  var info = wmoWeatherInfo(cur.weather_code, cur.is_day);
+
+  $('wCurrentTemp').textContent = tempNow + '°';
+  $('wCurrentFeels').textContent = 'Cảm giác như ' + feelsNow + '°';
+  $('wCurrentIcon').textContent = info.icon;
+  $('wCurrentDesc').textContent = info.text;
+
+  var daily = data.daily || {};
+  var sr = (daily.sunrise && daily.sunrise[0]) ? String(daily.sunrise[0]).slice(-5) : '--:--';
+  var ss = (daily.sunset && daily.sunset[0]) ? String(daily.sunset[0]).slice(-5) : '--:--';
+  $('wSunTimes').textContent = 'Mặt trời mọc ' + sr + ' · Lặn ' + ss;
+
+  $('wMetricHumidity').textContent = (cur.relative_humidity_2m != null ? cur.relative_humidity_2m : '--') + '%';
+  $('wMetricWind').textContent = (cur.wind_speed_10m != null ? Number(cur.wind_speed_10m).toFixed(2) : '--') + ' m/s';
+  $('wMetricGust').textContent = (cur.wind_gusts_10m != null ? Number(cur.wind_gusts_10m).toFixed(2) : '--') + ' m/s';
+  $('wMetricRain').textContent = (cur.precipitation != null ? Number(cur.precipitation).toFixed(1) : '0.0') + ' mm';
+
+  // Dải 48 giờ tới
+  var strip = $('wHourlyStrip');
+  strip.innerHTML = '';
+  var endIdx = Math.min((h.time || []).length, curIdx + 48);
+  for (var i = curIdx; i < endIdx; i++) {
+    var card = el('div', 'w-hour-card' + (i === curIdx ? ' now-hour' : ''));
+    var wInfo = wmoWeatherInfo(h.weather_code[i], 1);
+    var rainProb = h.precipitation_probability && h.precipitation_probability[i] != null ? h.precipitation_probability[i] : 0;
+    var rainMm = h.precipitation && h.precipitation[i] != null ? Number(h.precipitation[i]) : 0;
+    card.appendChild(el('div', 'w-hour-time', i === curIdx ? 'Bây giờ' : fmtHourLabel(h.time[i])));
+    card.appendChild(el('div', 'w-hour-ico', wInfo.icon));
+    card.appendChild(el('div', 'w-hour-temp', Math.round(Number(h.temperature_2m[i])) + '°'));
+    card.appendChild(el('div', 'w-hour-rain', '💧 ' + rainProb + '%' + (rainMm > 0 ? ' · ' + rainMm.toFixed(1) + 'mm' : '')));
+    card.appendChild(el('div', 'w-hour-desc', wInfo.text));
+    strip.appendChild(card);
+  }
+
+  // Lưới 7 ngày tới
+  var dGrid = $('wDailyGrid');
+  dGrid.innerHTML = '';
+  var dTimes = daily.time || [];
+  for (var j = 0; j < dTimes.length; j++) {
+    var dCard = el('div', 'w-day-card');
+    var dLbl = fmtDayShort(dTimes[j]);
+    var dInfo = wmoWeatherInfo(daily.weather_code[j], 1);
+    var tMin = Math.round(Number(daily.temperature_2m_min[j]));
+    var tMax = Math.round(Number(daily.temperature_2m_max[j]));
+    var pMax = daily.precipitation_probability_max ? daily.precipitation_probability_max[j] : 0;
+    var pSum = daily.precipitation_sum ? Number(daily.precipitation_sum[j]).toFixed(1) : '0.0';
+    dCard.appendChild(el('div', 'w-day-name', dLbl.dayName));
+    dCard.appendChild(el('div', 'w-day-date', dLbl.dateStr));
+    dCard.appendChild(el('div', 'w-day-ico', dInfo.icon));
+    dCard.appendChild(el('div', 'w-day-temp', tMin + '° / ' + tMax + '°'));
+    dCard.appendChild(el('div', 'w-day-rain', '💧 ' + pMax + '% · ' + pSum + ' mm'));
+    dGrid.appendChild(dCard);
+  }
+}
+
+function classifyStormRisk(rainMm, rainProb, gustMs, code) {
+  var c = Number(code);
+  var isThunder = c >= 95;
+  var isHeavyCode = c === 65 || c === 66 || c === 67 || c === 82;
+
+  // Mức CAO: mưa lớn kéo dài/cường độ cao (>= 8 mm/h), gió giật mạnh (>= 14 m/s), hoặc giông kèm mưa to/gió mạnh
+  if (rainMm >= 8 || gustMs >= 14 || isHeavyCode || (isThunder && (rainMm >= 4 || gustMs >= 10))) {
+    return {
+      level: 'high',
+      badge: 'Nguy cơ cao · Mưa lớn / Dông mạnh',
+      pillCls: 'p-high'
+    };
+  }
+  // Mức VỪA: mưa vừa (2 - <8 mm/h), giông nhẹ, hoặc xác suất mưa cao >= 65% kèm mưa/gió vừa
+  if (rainMm >= 2 || isThunder || gustMs >= 9 || (rainProb >= 65 && rainMm >= 0.8)) {
+    return {
+      level: 'med',
+      badge: isThunder ? 'Giông nhẹ / Mưa rào' : 'Mưa vừa · Cần chú ý',
+      pillCls: 'p-med'
+    };
+  }
+  return {
+    level: 'low',
+    badge: rainMm > 0 || rainProb >= 40 ? 'Mưa nhẹ / Ít ảnh hưởng' : 'Ổn định / Ít mưa',
+    pillCls: 'p-low'
+  };
+}
+
+function renderStormAnalysis(data) {
+  if (!data || !data.hourly || !data.daily) return;
+  var h = data.hourly;
+  var curIdx = findCurrentHourIndex(h.time || []);
+  var endIdx = Math.min((h.time || []).length, curIdx + 48);
+
+  var highHours = [];
+  var medHours = [];
+  var hListEl = $('stormHourlyList');
+  hListEl.innerHTML = '';
+
+  for (var i = curIdx; i < endIdx; i++) {
+    var rMm = Number(h.precipitation[i] || 0);
+    var rProb = Number(h.precipitation_probability[i] || 0);
+    var gust = Number(h.wind_gusts_10m[i] || 0);
+    var code = Number(h.weather_code[i] || 0);
+    var risk = classifyStormRisk(rMm, rProb, gust, code);
+    var dPart = fmtDayShort(String(h.time[i]).slice(0, 10));
+    var timeLabel = dPart.dayName + ' (' + dPart.dateStr + ') · ' + fmtHourLabel(h.time[i]);
+
+    if (risk.level === 'high') highHours.push(timeLabel);
+    else if (risk.level === 'med') medHours.push(timeLabel);
+
+    if (risk.level !== 'low') {
+      var row = el('div', 'storm-slot-item');
+      var left = el('div');
+      left.appendChild(el('strong', null, timeLabel));
+      var sub = el('div', null, 'Lượng mưa: ' + rMm.toFixed(1) + ' mm · Xác suất: ' + rProb + '% · Gió giật: ' + gust.toFixed(1) + ' m/s');
+      sub.style.opacity = '.85';
+      sub.style.marginTop = '2px';
+      left.appendChild(sub);
+      row.appendChild(left);
+      row.appendChild(el('span', 'storm-pill ' + risk.pillCls, risk.badge));
+      hListEl.appendChild(row);
+    }
+  }
+
+  if (!hListEl.children.length) {
+    var okRow = el('div', 'storm-slot-item');
+    okRow.textContent = 'Trong 48 giờ tới chưa ghi nhận khung giờ nào có mưa lớn hay dông bão mạnh.';
+    hListEl.appendChild(okRow);
+  }
+
+  // Phân tích 7 ngày tới
+  var dListEl = $('stormDailyList');
+  dListEl.innerHTML = '';
+  var daily = data.daily;
+  var highDays = [];
+  for (var j = 0; j < (daily.time || []).length; j++) {
+    var dLbl = fmtDayShort(daily.time[j]);
+    var pSum = Number(daily.precipitation_sum[j] || 0);
+    var pProb = Number(daily.precipitation_probability_max[j] || 0);
+    var gMax = Number(daily.wind_gusts_10m_max[j] || 0);
+    var dCode = Number(daily.weather_code[j] || 0);
+
+    var dLvl = 'low', dBadge = 'Ổn định / Mưa nhỏ', dPill = 'p-low';
+    if (pSum >= 35 || gMax >= 15 || dCode === 65 || dCode === 82) {
+      dLvl = 'high';
+      dBadge = 'Mưa lớn / Nguy cơ ngập & sạt lở';
+      dPill = 'p-high';
+      highDays.push(dLbl.dayName + ' (' + dLbl.dateStr + ')');
+    } else if (pSum >= 10 || dCode >= 95 || gMax >= 11) {
+      dLvl = 'med';
+      dBadge = dCode >= 95 ? 'Có mưa dông rải rác' : 'Mưa vừa';
+      dPill = 'p-med';
+    }
+
+    var dRow = el('div', 'storm-slot-item');
+    var dLeft = el('div');
+    dLeft.appendChild(el('strong', null, dLbl.dayName + ' (' + dLbl.dateStr + ')'));
+    var dSub = el('div', null, 'Tổng mưa ngày: ' + pSum.toFixed(1) + ' mm · Khả năng mưa: ' + pProb + '% · Gió giật tối đa: ' + gMax.toFixed(1) + ' m/s');
+    dSub.style.opacity = '.85';
+    dSub.style.marginTop = '2px';
+    dLeft.appendChild(dSub);
+    dRow.appendChild(dLeft);
+    dRow.appendChild(el('span', 'storm-pill ' + dPill, dBadge));
+    dListEl.appendChild(dRow);
+  }
+
+  // Tổng hợp khuyến cáo hành động phân tầng
+  var banner = $('stormSummaryBanner');
+  var titleEl = $('stormBannerTitle');
+  var descEl = $('stormBannerDesc');
+  var actionEl = $('stormActionBox');
+  var safePoints = points.filter(function (p) { return getEffectivePointType(p) === 'xanh_la'; });
+
+  if (highHours.length > 0 || highDays.length > 0) {
+    banner.className = 'storm-banner lvl-high';
+    titleEl.textContent = '🚨 CẢNH BÁO MƯA LỚN / DÔNG GIÓ MẠNH';
+    descEl.textContent = highHours.length
+      ? ('Dự báo xuất hiện mưa lớn hoặc gió giật mạnh bắt đầu từ mốc: ' + highHours[0] + (highHours.length > 1 ? ' (và ' + (highHours.length - 1) + ' khung giờ khác).' : '.'))
+      : ('Dự báo các ngày có lượng mưa lớn tích lũy: ' + highDays.join(', ') + '.');
+
+    var shelterNames = safePoints.slice(0, 3).map(function (s) { return s.loai || 'Điểm xanh lá'; }).join(', ');
+    actionEl.innerHTML = '<strong>Khuyến cáo ưu tiên:</strong> Chủ động di chuyển sớm tới các <b>khu vực an toàn / nơi lánh nạn (Điểm xanh lá)</b>, tuyệt đối tránh đi qua các <b>Điểm đỏ & Điểm vàng</b> đang có nguy cơ ngập sâu, sạt lở.' +
+      (shelterNames ? ('<br>📍 Các điểm xanh lá hiện có trên bản đồ: <b>' + shelterNames + '</b>.') : '');
+    $('stormGoMapBtn').textContent = '🛡️ Mở bản đồ & Tìm nơi lánh nạn gần nhất';
+  } else if (medHours.length > 0) {
+    banner.className = 'storm-banner lvl-med';
+    titleEl.textContent = '⚠️ CÓ MƯA RÀO / GIÔNG NHẸ RẢI RÁC';
+    descEl.textContent = 'Ghi nhận khung giờ có mưa vừa hoặc giông nhẹ (như ' + medHours[0] + '), chưa đến mức bão lớn phải sơ tán.';
+    actionEl.innerHTML = '<strong>Khuyến cáo phù hợp:</strong> Chưa cần di tản tìm nơi trú ẩn, nhưng học sinh cần mang áo mưa gọn nhẹ, giảm tốc độ trên đường trơn trượt và <b>né các Điểm đỏ / Điểm vàng</b> trên bản đồ.';
+    $('stormGoMapBtn').textContent = '🗺️ Mở bản đồ xem các điểm cần né';
+  } else {
+    banner.className = 'storm-banner lvl-low';
+    titleEl.textContent = '✅ THỜI TIẾT TƯƠNG ĐỐI ỔN ĐỊNH';
+    descEl.textContent = 'Chưa có dấu hiệu mưa lớn hay bão trong những giờ và ngày tới tại khu vực đang chọn.';
+    actionEl.innerHTML = '<strong>Khuyến cáo:</strong> Đường đến trường thuận lợi; vẫn nên kiểm tra các điểm đỏ/vàng tồn đọng sau mưa cũ trước khi xuất phát.';
+    $('stormGoMapBtn').textContent = '🗺️ Quay lại bản đồ đường đến trường';
+  }
+}
+
+function loadAndRenderWeather(locId, forceRefresh) {
+  currentWeatherLocId = locId || currentWeatherLocId;
+  var loc = getWeatherLocById(currentWeatherLocId);
+  $('weatherDirectSiteLink').href = loc.url;
+  $('weatherUpdatedMeta').textContent = 'Đang tải dữ liệu dự báo cho ' + loc.name + '...';
+
+  fetchWeatherForLocation(loc.id, !!forceRefresh)
+    .then(function (data) {
+      renderWeatherForecastUI(loc, data);
+      renderStormAnalysis(data);
+    })
+    .catch(function (err) {
+      console.error(err);
+      $('weatherUpdatedMeta').textContent = 'Không tải được dữ liệu tự động lúc này. Bạn có thể bấm nút bên phải để xem trực tiếp trên web dự báo.';
+      toast('Chưa kết nối được máy chủ dự báo thời tiết.', 3500, 'err');
+    });
+}
+
+function setWeatherMode(mode) {
+  weatherMode = mode === 'storm' ? 'storm' : 'forecast';
+  var isStorm = weatherMode === 'storm';
+  $('weatherDrawer').classList.toggle('storm-mode', isStorm);
+
+  document.querySelectorAll('.w-mode-btn').forEach(function (btn) {
+    var active = btn.getAttribute('data-wmode') === weatherMode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+
+  var fView = $('weatherForecastView');
+  var sView = $('weatherStormView');
+  fView.hidden = isStorm;
+  sView.hidden = !isStorm;
+
+  var targetView = isStorm ? sView : fView;
+  targetView.classList.remove('w-panel-anim');
+  void targetView.offsetWidth;
+  targetView.classList.add('w-panel-anim');
+}
+
+function openWeatherDrawer(initialMode) {
+  if (newsOpen) closeNewsDrawer(true);
+  closeTopMenu();
+  if (weatherOpen) {
+    if (initialMode) setWeatherMode(initialMode);
+    return;
+  }
+  weatherOpen = true;
+  if (initialMode) setWeatherMode(initialMode);
+  var drawer = $('weatherDrawer');
+  drawer.hidden = false;
+  drawer.setAttribute('aria-hidden', 'false');
+  drawer.scrollTop = 0;
+  requestAnimationFrame(function () {
+    drawer.classList.add('open');
+  });
+  loadAndRenderWeather(currentWeatherLocId, false);
+  try {
+    history.pushState({ trabongWeather: true }, '', '#thoitiet');
+    pushedWeatherHistory = true;
+  } catch (e) {}
+}
+
+function closeWeatherDrawer(fromPopState) {
+  if (!weatherOpen) return;
+  weatherOpen = false;
+  var drawer = $('weatherDrawer');
+  drawer.classList.remove('open');
+  drawer.setAttribute('aria-hidden', 'true');
+  setTimeout(function () {
+    if (!weatherOpen) drawer.hidden = true;
+  }, prefersReducedMotion() ? 0 : 330);
+  if (!fromPopState && pushedWeatherHistory) {
+    pushedWeatherHistory = false;
+    try { history.back(); } catch (e) {}
+  }
+}
+
+(function initWeatherFeature() {
+  var sel = $('weatherLocationSelect');
+  WEATHER_LOCATIONS.forEach(function (loc) {
+    var opt = el('option', null, loc.name);
+    opt.value = loc.id;
+    sel.appendChild(opt);
+  });
+  sel.value = currentWeatherLocId;
+
+  sel.addEventListener('change', function () {
+    loadAndRenderWeather(sel.value, false);
+  });
+
+  $('weatherRefreshBtn').addEventListener('click', function () {
+    loadAndRenderWeather(currentWeatherLocId, true);
+    toast('Đang cập nhật dữ liệu thời tiết mới nhất...', 2000, 'info');
+  });
+
+  document.querySelectorAll('.w-mode-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setWeatherMode(btn.getAttribute('data-wmode'));
+    });
+  });
+
+  $('weatherCloseTopBtn').addEventListener('click', function () { closeWeatherDrawer(false); });
+  $('backFromWeatherBtn').addEventListener('click', function () { closeWeatherDrawer(false); });
+  $('headerWeatherPill').addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    openWeatherDrawer('forecast');
+  });
+
+  $('stormGoMapBtn').addEventListener('click', function () {
+    closeWeatherDrawer(false);
+    var banner = $('stormSummaryBanner');
+    if (banner && banner.classList.contains('lvl-high')) {
+      setTimeout(function () {
+        if (radarPopoverEl) {
+          closeLeftPopovers();
+          radarPopoverEl.hidden = false;
+        }
+        runSafeShelterRadar(radarResultBoxEl);
+      }, 360);
+    }
+  });
+
+  // Tải nền thời tiết Trà Bồng ngay khi vào trang để trang trí icon trên khung xanh & tự cập nhật mỗi 1 tiếng
+  fetchWeatherForLocation('tra_bong', false).catch(function () {});
+  setInterval(function () {
+    fetchWeatherForLocation('tra_bong', true).catch(function () {});
+    if (weatherOpen && currentWeatherLocId !== 'tra_bong') {
+      loadAndRenderWeather(currentWeatherLocId, true);
+    }
+  }, WEATHER_CACHE_TTL_MS);
+})();
+
+// =====================================================
+//  MENU ĐIỀU HƯỚNG TRÊN HEADER & CỬA SỔ TIN TỨC
+// =====================================================
+var topMenuOpen = false;
+var newsOpen = false;
+var newsSite = 'qng';
+var newsMode = 'site';
+var pushedNewsHistory = false;
+
 function openTopMenu() {
-  menuOpen = true;
+  topMenuOpen = true;
   var m = $('topMenu');
+  var b = $('headerArrowBtn');
   m.hidden = false;
-  requestAnimationFrame(function () { m.classList.add('open'); });
-  syncArrowIcon();
+  requestAnimationFrame(function () {
+    m.classList.add('open');
+  });
+  b.classList.add('open');
+  b.setAttribute('aria-expanded', 'true');
 }
 
 function closeTopMenu() {
-  menuOpen = false;
+  if (!topMenuOpen) return;
+  topMenuOpen = false;
   var m = $('topMenu');
+  var b = $('headerArrowBtn');
   m.classList.remove('open');
+  b.classList.remove('open');
+  b.setAttribute('aria-expanded', 'false');
   setTimeout(function () {
-    if (!menuOpen) m.hidden = true;
-  }, 230);
-  syncArrowIcon();
+    if (!topMenuOpen) m.hidden = true;
+  }, prefersReducedMotion() ? 0 : 230);
 }
 
 function pickRandomTip() {
-  if (!SAFETY_TIPS.length) return;
+  var box = $('safetyTipBox');
+  if (!box || !SAFETY_TIPS.length) return;
   var idx = Math.floor(Math.random() * SAFETY_TIPS.length);
-  $('safetyTipBox').textContent = SAFETY_TIPS[idx];
+  box.textContent = SAFETY_TIPS[idx];
 }
 
-function syncOfficialCard() {
-  var card = $('officialCard');
-  var link = $('officialLink');
-  var url = safeUrl(OFFICIAL_URL);
-  if (!url) {
-    card.hidden = true;
-  } else {
-    card.hidden = false;
-    link.href = url;
-  }
-}
-
-function openNewsDrawer(fromPopstate) {
+function openNewsDrawer() {
+  if (weatherOpen) closeWeatherDrawer(true);
   closeTopMenu();
   if (newsOpen) return;
   newsOpen = true;
-  $('newsMsg').textContent = '';
   pickRandomTip();
-  syncOfficialCard();
-  var d = $('newsDrawer');
-  d.hidden = false;
-  d.setAttribute('aria-hidden', 'false');
-  d.scrollTop = 0;
-  requestAnimationFrame(function () { d.classList.add('open'); });
-  syncArrowIcon();
-  if (!fromPopstate && window.history && window.history.pushState) {
-    try {
-      window.history.pushState({ newsDrawer: true }, '');
-      pushedNewsHistory = true;
-    } catch (e) {}
-  }
+  var drawer = $('newsDrawer');
+  drawer.hidden = false;
+  drawer.setAttribute('aria-hidden', 'false');
+  drawer.scrollTop = 0;
+  requestAnimationFrame(function () {
+    drawer.classList.add('open');
+  });
+  try {
+    history.pushState({ trabongNews: true }, '', '#tintuc');
+    pushedNewsHistory = true;
+  } catch (e) {}
+  setTimeout(function () {
+    if ($('newsQueryInput')) $('newsQueryInput').focus();
+  }, prefersReducedMotion() ? 0 : 340);
 }
 
-function closeNewsDrawer(fromPopstate) {
+function closeNewsDrawer(fromPopState) {
   if (!newsOpen) return;
   newsOpen = false;
-  $('newsMsg').textContent = '';
-  var d = $('newsDrawer');
-  d.classList.remove('open');
-  d.setAttribute('aria-hidden', 'true');
+  var drawer = $('newsDrawer');
+  drawer.classList.remove('open');
+  drawer.setAttribute('aria-hidden', 'true');
   setTimeout(function () {
-    if (!newsOpen) d.hidden = true;
-  }, 330);
-  syncArrowIcon();
-  if (!fromPopstate && pushedNewsHistory) {
+    if (!newsOpen) drawer.hidden = true;
+  }, prefersReducedMotion() ? 0 : 330);
+  if (!fromPopState && pushedNewsHistory) {
     pushedNewsHistory = false;
-    try { window.history.back(); } catch (e) {}
+    try { history.back(); } catch (e) {}
   }
 }
 
-$('headerArrowBtn').addEventListener('click', function (ev) {
-  ev.stopPropagation();
-  if (newsOpen) {
-    closeNewsDrawer(false);
-    return;
-  }
-  if (menuOpen) closeTopMenu();
-  else openTopMenu();
-});
-
-$('topMenu').addEventListener('click', function (ev) {
-  ev.stopPropagation();
-});
-
-$('menuMapBtn').addEventListener('click', function () {
-  closeTopMenu();
-  closeNewsDrawer(false);
-});
-
-$('menuNewsBtn').addEventListener('click', function () {
-  openNewsDrawer(false);
-});
-
-$('newsCloseTopBtn').addEventListener('click', function () {
-  closeNewsDrawer(false);
-});
-
-$('backToMapFixedBtn').addEventListener('click', function () {
-  closeNewsDrawer(false);
-});
-
-window.addEventListener('popstate', function () {
-  if (newsOpen) {
-    pushedNewsHistory = false;
-    closeNewsDrawer(true);
-  }
-});
-
-function setActiveTab(site) {
-  activeSite = site;
-  document.querySelectorAll('.news-tab').forEach(function (t) {
-    var on = t.getAttribute('data-site') === site;
-    t.classList.toggle('active', on);
-    t.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
-  preferQN = (site === 'qng');
-  $('preferQNChk').checked = preferQN;
-  $('newsMsg').textContent = '';
-}
-
-document.querySelectorAll('.news-tab').forEach(function (tab) {
-  tab.addEventListener('click', function () {
-    setActiveTab(tab.getAttribute('data-site'));
-  });
-});
-
-$('preferQNChk').addEventListener('change', function () {
-  preferQN = !!this.checked;
-});
-
-document.querySelectorAll('.engine-pill').forEach(function (pill) {
-  pill.addEventListener('click', function () {
-    searchMode = pill.getAttribute('data-mode') || 'site';
-    document.querySelectorAll('.engine-pill').forEach(function (p) {
-      var on = p === pill;
-      p.classList.toggle('active', on);
-      p.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    $('googleEngineNote').hidden = (searchMode !== 'google');
-  });
-});
-
-function triggerSearch(rawQuery) {
-  var q = String(rawQuery == null ? $('newsQueryInput').value : rawQuery).trim();
+function runNewsSearch(rawKeyword) {
+  var msg = $('newsMsg');
+  var q = String(rawKeyword != null ? rawKeyword : $('newsQueryInput').value).trim();
   if (!q) {
-    $('newsMsg').textContent = 'Vui lòng nhập hoặc chọn một từ khóa trước khi tìm.';
+    msg.textContent = 'Nhập từ khóa trước khi tìm';
     $('newsQueryInput').focus();
     return;
   }
-  $('newsMsg').textContent = '';
-  var url = buildSearchUrl(activeSite, q, searchMode, preferQN);
+  msg.textContent = '';
+  var preferQN = !!$('preferQNChk').checked;
+  var url = buildSearchUrl(newsSite, q, newsMode, preferQN);
   if (!url) return;
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
-$('newsSearchForm').addEventListener('submit', function (e) {
-  e.preventDefault();
-  triggerSearch($('newsQueryInput').value);
-});
+(function initHeaderAndNews() {
+  var arrowBtn = $('headerArrowBtn');
+  var topMenu = $('topMenu');
 
-(function renderChips() {
-  var wrap = $('suggestChips');
-  SUGGEST_KEYWORDS.forEach(function (item) {
-    var btn = el('button', 'chip-btn');
-    btn.type = 'button';
-    btn.setAttribute('aria-label', 'Tìm từ khóa ' + item.label);
-    btn.innerHTML = '<span aria-hidden="true">' + item.icon + '</span><span>' + item.label + '</span>';
-    btn.addEventListener('click', function () {
-      $('newsQueryInput').value = item.label;
-      triggerSearch(item.label);
+  arrowBtn.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    collapseAllTwoStep();
+    if (topMenuOpen) closeTopMenu();
+    else openTopMenu();
+  });
+
+  topMenu.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+  });
+
+  $('menuMapBtn').addEventListener('click', function () {
+    closeTopMenu();
+    if (weatherOpen) closeWeatherDrawer(false);
+    if (newsOpen) closeNewsDrawer(false);
+  });
+
+  $('menuWeatherBtn').addEventListener('click', function () {
+    openWeatherDrawer('forecast');
+  });
+
+  $('menuNewsBtn').addEventListener('click', function () {
+    openNewsDrawer();
+  });
+
+  $('newsCloseTopBtn').addEventListener('click', function () { closeNewsDrawer(false); });
+  $('backToMapFixedBtn').addEventListener('click', function () { closeNewsDrawer(false); });
+
+  document.querySelectorAll('.news-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      newsSite = tab.getAttribute('data-site') || 'qng';
+      document.querySelectorAll('.news-tab').forEach(function (t) {
+        var isAct = t === tab;
+        t.classList.toggle('active', isAct);
+        t.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
     });
-    wrap.appendChild(btn);
+  });
+
+  document.querySelectorAll('.engine-pill').forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      newsMode = pill.getAttribute('data-mode') || 'site';
+      document.querySelectorAll('.engine-pill').forEach(function (p) {
+        var isAct = p === pill;
+        p.classList.toggle('active', isAct);
+        p.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      });
+      $('googleEngineNote').hidden = newsMode !== 'google';
+    });
+  });
+
+  $('newsSearchForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    runNewsSearch();
+  });
+
+  $('newsQueryInput').addEventListener('input', function () {
+    if ($('newsMsg').textContent) $('newsMsg').textContent = '';
+  });
+
+  var chipsBox = $('suggestChips');
+  SUGGEST_KEYWORDS.forEach(function (item) {
+    var b = el('button', 'chip-btn');
+    b.type = 'button';
+    b.innerHTML = '<span aria-hidden="true">' + item.icon + '</span><span>' + item.label + '</span>';
+    b.addEventListener('click', function () {
+      $('newsQueryInput').value = item.label;
+      runNewsSearch(item.label);
+    });
+    chipsBox.appendChild(b);
+  });
+
+  var cleanOfficial = safeUrl(OFFICIAL_URL);
+  if (cleanOfficial) {
+    $('officialLink').href = cleanOfficial;
+    $('officialCard').hidden = false;
+  }
+
+  pickRandomTip();
+
+  window.addEventListener('popstate', function () {
+    if (weatherOpen) {
+      pushedWeatherHistory = false;
+      closeWeatherDrawer(true);
+    }
+    if (newsOpen) {
+      pushedNewsHistory = false;
+      closeNewsDrawer(true);
+    }
   });
 })();
 
 // =====================================================
-//  CÀI ĐẶT & HỘP THOẠI TỌA ĐỘ
+//  HỘP THOẠI TỌA ĐỘ, CÀI ĐẶT & PHÍM ESC
 // =====================================================
+$('coordCancel').addEventListener('click', function () { $('coordDlg').close(); });
+$('coordOk').addEventListener('click', function () {
+  var raw = $('coordInput').value.trim();
+  var ll = parseCoord(raw);
+  if (!ll) {
+    $('coordErr').textContent = 'Không đọc được tọa độ. Hãy dán dạng "15.272750, 108.431111" hoặc "15°16\'21.9\\"N 108°25\'52.0\\"E".';
+    return;
+  }
+  $('coordDlg').close();
+  map.setView([ll.lat, ll.lng], 16);
+  promptPointTypeForCoord(ll, raw);
+});
+
 function showUi() {
   $('scaleVal').textContent = Math.round(ui.scale * 100) + '%';
   $('widthVal').textContent = ui.width + ' px';
 }
-function changeUi(key, delta, min, max) {
-  var v = ui[key] + delta;
-  ui[key] = key === 'scale' ? Math.round(clamp(v, min, max) * 10) / 10 : clamp(v, min, max);
-  saveUi(); applyUi(); showUi();
-}
-$('scaleMinus').addEventListener('click', function () { changeUi('scale', -0.1, 0.8, 1.4); });
-$('scalePlus').addEventListener('click', function () { changeUi('scale', 0.1, 0.8, 1.4); });
-$('widthMinus').addEventListener('click', function () { changeUi('width', -20, 210, 420); });
-$('widthPlus').addEventListener('click', function () { changeUi('width', 20, 210, 420); });
-$('setReset').addEventListener('click', function () {
-  ui.scale = UI_DEFAULT.scale; ui.width = UI_DEFAULT.width;
-  saveUi(); applyUi(); showUi();
-});
+$('scaleMinus').addEventListener('click', function () { ui.scale = Math.round(clamp(ui.scale - 0.1, 0.8, 1.4) * 10) / 10; applyUi(); saveUi(); showUi(); });
+$('scalePlus').addEventListener('click', function () { ui.scale = Math.round(clamp(ui.scale + 0.1, 0.8, 1.4) * 10) / 10; applyUi(); saveUi(); showUi(); });
+$('widthMinus').addEventListener('click', function () { ui.width = clamp(ui.width - 20, 210, 420); applyUi(); saveUi(); showUi(); });
+$('widthPlus').addEventListener('click', function () { ui.width = clamp(ui.width + 20, 210, 420); applyUi(); saveUi(); showUi(); });
+$('setReset').addEventListener('click', function () { ui.scale = UI_DEFAULT.scale; ui.width = UI_DEFAULT.width; applyUi(); saveUi(); showUi(); });
 $('setClose').addEventListener('click', function () { $('settingsDlg').close(); });
 
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') {
-    if (newsOpen) {
-      closeNewsDrawer(false);
-      return;
-    }
-    if (menuOpen) {
-      closeTopMenu();
-      return;
-    }
-    if (placing) setPlacing(false);
+    if (weatherOpen) { closeWeatherDrawer(false); return; }
+    if (newsOpen) { closeNewsDrawer(false); return; }
+    if (topMenuOpen) { closeTopMenu(); return; }
     closeLeftPopovers();
+    if (placing) setPlacing(false);
     collapseAllTwoStep();
+    if (toolsWrap && !toolsWrap.hidden) setAdminDrawerOpen(false);
   }
 });
 
-function submitCoord() {
-  var p = parseCoord($('coordInput').value);
-  if (!p) {
-    $('coordErr').textContent = 'Không đọc được tọa độ. Hãy dán đúng định dạng copy từ Google Maps (vĩ độ trước, kinh độ sau).';
-    return;
-  }
-  var outside = p.lat < 14.3 || p.lat > 15.7 || p.lng < 108.0 || p.lng > 109.3;
-  if (outside && !confirm('Tọa độ này nằm ngoài khu vực Quảng Ngãi. Bạn vẫn muốn tạo gim?')) return;
-  $('coordDlg').close();
-  map.setView([p.lat, p.lng], 16);
-  promptPointTypeForCoord(L.latLng(p.lat, p.lng));
-}
-$('coordOk').addEventListener('click', submitCoord);
-$('coordCancel').addEventListener('click', function () { $('coordDlg').close(); });
-$('coordInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitCoord(); });
-
 // =====================================================
-//  KẾT NỐI FIREBASE
+//  FIREBASE: ĐĂNG NHẬP & ĐỒNG BỘ DỮ LIỆU
 // =====================================================
-function startFirebase() {
-  try {
-    firebase.initializeApp(firebaseConfig);
-    auth = firebase.auth();
-    db = firebase.firestore();
-  } catch (err) {
-    console.error(err);
-    setStatus('Lỗi cấu hình Firebase', true);
-    return;
-  }
-
-  db.collection('diem').onSnapshot(function (snap) {
-    onPoints(snap.docs.map(function (doc) {
-      var d = doc.data(); d.id = doc.id; return d;
-    }));
-    setStatus('', false);
-  }, function (err) {
-    console.error(err);
-    setStatus('Không đọc được dữ liệu', true);
-    toast('Không đọc được dữ liệu từ máy chủ. Kiểm tra mạng và firestore.rules.', 5000, 'err');
-  });
+if (!FIREBASE_READY) {
+  setStatus('Chưa cấu hình Firebase (đang xem dữ liệu mẫu).', true);
+  onPoints(SEED);
+} else {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
 
   auth.onAuthStateChanged(function (user) {
     currentUser = user;
-    var email = ((user && user.email) || '').toLowerCase();
-    isAdmin = !!user && user.emailVerified === true && ADMIN_EMAILS.indexOf(email) !== -1;
-    if (!isAdmin) { editing = {}; addChooserOpen = {}; activePhotoMenu = {}; activeVideoMenu = {}; setPlacing(false); }
-    map.closePopup();
-    clearImpactZone();
+    isAdmin = !!(user && user.email && ADMIN_EMAILS.indexOf(user.email.toLowerCase()) !== -1);
+    if (!isAdmin) { editing = {}; setPlacing(false); }
     updateAuthUI();
-    if (user && !isAdmin) {
-      toast('Tài khoản ' + email + ' chưa được cấp quyền quản trị. Bạn vẫn xem được bản đồ.', 5000, 'err');
-    }
+    points.forEach(function (d) { refresh(d.id); });
+    if (user && !isAdmin) toast('Tài khoản này chỉ có quyền xem, không có quyền chỉnh sửa.', 4000, 'info');
   });
-}
 
-if (FIREBASE_READY) {
-  startFirebase();
-} else {
-  setStatus('Chưa cấu hình Firebase (đang hiện dữ liệu mẫu)', true);
-  onPoints(SEED.map(function (s) { var d = {}; Object.keys(s).forEach(function (k) { d[k] = s[k]; }); return d; }));
+  db.collection('diem').onSnapshot(function (snap) {
+    setStatus('', false);
+    var list = [];
+    snap.forEach(function (doc) {
+      var x = doc.data();
+      x.id = doc.id;
+      list.push(x);
+    });
+    onPoints(list);
+  }, function (err) {
+    console.error(err);
+    setStatus('Không đọc được dữ liệu (' + (err.code || err.message) + ').', true);
+    if (!points.length) onPoints(SEED);
+  });
 }
 </script>
 </body>
