@@ -3030,7 +3030,15 @@ function closeAreaModal(silent) {
     syncTerritoryMapLayers();
     openTerritoryInfoCard(t.id);
     if (db) {
-      db.collection('dia_ban').doc(t.id).set(Object.assign({ level: t.level, color: t.color || '#15803d' }, patch), { merge: true })
+      db.collection('diaBan').doc(t.id).set({
+        tenDiaBan: nextName,
+        lat: nextLat,
+        lng: nextLng,
+        banKinhDiaBan: nextRad,
+        trangThai: nextStatus,
+        moTa: nextNote,
+        capNhatLuc: new Date().toISOString()
+      }, { merge: true })
         .then(function () { playSfx('success'); toast('Đã lưu thông tin địa bàn.', 2800, 'info'); })
         .catch(writeError);
     }
@@ -5321,20 +5329,35 @@ function triggerNewsSearch(rawKeyword) {
 // =====================================================
 function subscribeTerritories() {
   if (!db) return;
-  db.collection('dia_ban').onSnapshot(function (snap) {
+  db.collection('diaBan').onSnapshot(function (snap) {
     if (snap.empty) return;
     var remoteById = {};
     snap.forEach(function (doc) {
-      var data = doc.data() || {};
-      data.id = doc.id;
-      remoteById[doc.id] = data;
+      var raw = doc.data() || {};
+      var latNum = Number(raw.lat);
+      var lngNum = Number(raw.lng);
+      var radNum = Number(raw.banKinhDiaBan != null ? raw.banKinhDiaBan : raw.radius);
+      var mapped = { id: doc.id };
+      if (raw.tenDiaBan) mapped.name = String(raw.tenDiaBan);
+      else if (raw.name) mapped.name = String(raw.name);
+      if (isFinite(latNum) && raw.lat !== '') mapped.lat = latNum;
+      if (isFinite(lngNum) && raw.lng !== '') mapped.lng = lngNum;
+      if (isFinite(radNum) && radNum >= 1 && raw.banKinhDiaBan !== '') mapped.radius = radNum;
+      if (raw.trangThai) mapped.status = String(raw.trangThai);
+      else if (raw.status) mapped.status = String(raw.status);
+      if (raw.moTa != null) mapped.note = String(raw.moTa);
+      else if (raw.note != null) mapped.note = String(raw.note);
+      remoteById[doc.id] = mapped;
     });
     territories = DEFAULT_TERRITORIES.map(function (base) {
       return remoteById[base.id] ? Object.assign({}, base, remoteById[base.id]) : base;
     });
     Object.keys(remoteById).forEach(function (id) {
       if (!territories.some(function (x) { return x.id === id; })) {
-        territories.push(Object.assign({ level: 'commune', status: 'Mới', radius: 3500, color: '#15803d', note: '' }, remoteById[id]));
+        var extra = remoteById[id];
+        if (isFinite(Number(extra.lat)) && isFinite(Number(extra.lng))) {
+          territories.push(Object.assign({ level: 'commune', status: 'Mới', radius: 3500, color: '#15803d', note: '' }, extra));
+        }
       }
     });
     territoriesById = {};
