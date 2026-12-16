@@ -607,6 +607,75 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
  .splash.is-open .splash-content{transform:none;transition-duration:.15s}
 }
 .set-row input[type=range]{width:120px;accent-color:#15803d}
+button,a,input,select,textarea{touch-action:manipulation}
+.chat-drawer{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:1700;display:flex;flex-direction:column;background:#eef2ec;transform:translateY(24px);opacity:0;visibility:hidden;transition:transform var(--motion-med) cubic-bezier(.22, .61, .36, 1), opacity var(--motion-med) ease, visibility 0s var(--motion-med)}
+.chat-drawer.open{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+.chat-head{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#14532d;color:#f4faf4}
+.chat-gava{flex:none;width:44px;height:44px;border-radius:50%;background:#fef3c7;display:grid;place-items:center}
+.chat-htxt{min-width:0;flex:1}
+.chat-htxt h2{margin:0;font-size:1rem;font-weight:700;line-height:1.25}
+.chat-htxt p{margin:2px 0 0;font-size:.76rem;color:#cfe5d2}
+.chat-head .news-close-btn{background:transparent;color:#f4faf4;border-color:rgba(244, 250, 244, .55);box-shadow:none}
+.chat-pinbar{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;box-sizing:border-box;border:0;border-bottom:1px solid #e3c98a;background:#fdf3d6;color:#4a3410;padding:6px 14px;font:inherit;font-size:.84rem;text-align:left;cursor:pointer}
+.chat-pinbar span:last-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px 10px;background-color:#eef2ec;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120'%3E%3Cg fill='none' stroke='%2314532d' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M-10 30C30 10 60 50 100 30S160 10 200 30'/%3E%3Cpath d='M-10 52C30 32 60 72 100 52S160 32 200 52'/%3E%3Cpath d='M-10 74C30 54 60 94 100 74S160 54 200 74'/%3E%3Cpath d='M-10 96C30 76 60 116 100 96S160 76 200 96'/%3E%3C/g%3E%3C/svg%3E")}
+.chat-day{display:table;margin:12px auto 8px;padding:3px 10px;border-radius:999px;background:rgba(255, 255, 255, .78);font-size:.74rem;font-weight:600;color:#3f4f43}
+.chat-row-m{display:flex;gap:8px;align-items:flex-start;margin-top:2px}
+.chat-row-m.first{margin-top:10px}
+.chat-ava{flex:none;width:34px;height:34px}
+.chat-ava svg{width:100%;height:100%;display:block}
+.chat-col{min-width:0;max-width:min(86%, 520px)}
+.chat-name{font-size:.74rem;font-weight:700;color:#14532d;margin:0 0 2px 4px}
+.chat-bub{background:#fff;border:1px solid #d3ddd3;border-radius:14px;padding:8px 12px 4px;box-shadow:0 1px 2px rgba(20, 40, 25, .06)}
+.chat-row-m.first .chat-bub{border-top-left-radius:4px}
+.chat-row-m.pinned .chat-bub{border-color:#e0b84e;background:#fffaf0}
+.chat-txt{margin:0;font-size:.95rem;line-height:1.45;color:#16231a;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-img{display:block;max-width:100%;max-height:260px;border-radius:10px;margin:2px 0 4px;cursor:zoom-in;object-fit:cover}
+.chat-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:2px;font-size:.7rem;color:#566659}
+.chat-heart,.chat-mini{display:inline-flex;align-items:center;gap:3px;min-height:32px;min-width:32px;justify-content:center;padding:0 6px;border:0;border-radius:16px;background:transparent;color:#566659;font:inherit;font-size:.75rem;cursor:pointer}
+.chat-heart svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+.chat-heart.on{color:#b91c1c}
+.chat-heart.on svg{fill:#dc2626;stroke:#dc2626;animation:heartPop 260ms ease-out}
+.chat-mini.warn{color:#b91c1c;font-weight:700}
+@keyframes heartPop{0%{transform:scale(.78)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media (pointer:coarse){.chat-heart,.chat-mini{min-height:40px;min-width:40px}}
+.chat-drawer button:focus-visible,.chat-drawer textarea:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+.chat-foot{background:#fff;border-top:1px solid #d3ddd3;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.chat-guest{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.82rem;color:#3f4f43;padding:4px}
+.chat-row{display:flex;align-items:flex-end;gap:8px}
+.chat-row textarea{flex:1;resize:none;border:1px solid #b9c7bb;border-radius:20px;padding:10px 14px;font:inherit;font-size:1rem;line-height:1.35;max-height:120px;min-height:44px;box-sizing:border-box}
+.chat-send,.chat-ib{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer}
+.chat-send{background:#15803d;color:#fff}
+.chat-send:disabled{opacity:.5}
+.chat-ib{background:#eef2ec;color:#14532d}
+.chat-prev{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.chat-prev img{width:56px;height:56px;object-fit:cover;border-radius:10px}
+.chat-row-m.enter{animation:chatIn 260ms ease-out both;animation-delay:calc(var(--i, 0) * 28ms)}
+@keyframes chatIn{from{opacity:0;transform:translateY(8px)}}
+.chat-row-m.flash .chat-bub{animation:chatFlash 1.4s ease}
+@keyframes chatFlash{0%, 60%{background:#fde68a}}
+.chat-dot{margin-left:auto;width:10px;height:10px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px #fff}
+.chat-empty{margin:40px auto;max-width:280px;text-align:center;font-size:.9rem;color:#4b5a4f}
+.chat-drawer .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#afkBar{position:fixed;left:0;right:0;bottom:0;height:30px;box-sizing:content-box;padding-bottom:env(safe-area-inset-bottom);z-index:950;background:#4b5563;color:#f3f4f6;overflow:hidden;pointer-events:none;transform:translateY(100%);transition:transform 420ms cubic-bezier(.22, .61, .36, 1)}
+#afkBar.show{transform:none}
+#afkBar span{position:absolute;top:0;line-height:30px;white-space:nowrap;font-size:.84rem;padding-left:100vw;animation:afkRun var(--afk-dur, 20s) linear infinite}
+@keyframes afkRun{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.chat-row-m.enter, .chat-row-m.flash .chat-bub, .chat-heart.on svg{animation:none}#afkBar span{animation:none;padding:0 12px;left:0;right:0;overflow:hidden;text-overflow:ellipsis}}
+.myloc-pop b{font-variant-numeric:tabular-nums}
+.myloc-act{display:flex;gap:8px;margin-top:8px}
+.report-option.sos{border-color:#f0b4ae;background:#fff5f4}
+.sos-box{margin-top:10px;padding-top:10px;border-top:2px solid #dc2626}
+.sos-count{font-size:2.4rem;font-weight:800;color:#b91c1c;line-height:1;font-variant-numeric:tabular-nums}
+.sos-track{height:6px;border-radius:3px;background:#fde2e0;overflow:hidden;margin:8px 0}
+#sosBar{height:100%;width:0;background:#dc2626}
+.sos-line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:.92rem;color:#0f172a}
+.sos-call{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:#b91c1c;color:#fff;font-weight:700;text-decoration:none}
+.sos-soon{color:#566659;font-weight:600}
+.admin-contact-box{position:relative}
+.admin-contact-box.locked #adminContactList{filter:blur(4px);opacity:.5;user-select:none}
+.contact-lock{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;background:rgba(248, 250, 252, .62);font-size:.86rem;color:#0f172a}
+.contact-log-note{margin:8px 0 0;font-size:.74rem;color:#566659}
 </style>
 </head>
 <body>
@@ -892,6 +961,11 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 <span aria-hidden="true">📰</span>
 <span>Tin tức</span>
 </button>
+<button type="button" id="menuChatBtn" class="menu-item">
+<span aria-hidden="true">📢</span>
+<span>Thông báo</span>
+<span id="chatDot" class="chat-dot" hidden></span>
+</button>
 </nav>
 <div id="areaModalBackdrop" class="area-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="areaModalTitle" aria-hidden="true" hidden>
 <div class="area-modal-window" id="areaModalWindow">
@@ -1162,6 +1236,29 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 <button type="button" class="btn primary" id="adminSearchClose">Đóng</button>
 </div>
 </dialog>
+<section id="chatDrawer" class="chat-drawer" aria-label="Thông báo thiên tai khẩn cấp tại khu vực" aria-hidden="true" hidden>
+<header class="chat-head">
+<span class="chat-gava" aria-hidden="true"><svg viewBox="0 0 36 36" width="30" height="30"><path d="M18 4 34 31H2Z" fill="#d97706"/><path d="M18 13v9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="26.5" r="1.8" fill="#fff"/></svg></span>
+<div class="chat-htxt"><h2>Thông báo thiên tai khẩn cấp tại khu vực</h2><p>Chỉ admin được nhắn · tin tự xóa sau 10 ngày, tin ghim được giữ lại</p></div>
+<button type="button" id="chatCloseBtn" class="news-close-btn" aria-label="Đóng cửa sổ thông báo">Đóng</button>
+</header>
+<button type="button" id="chatPinBar" class="chat-pinbar" hidden><span aria-hidden="true">📌</span><span id="chatPinText"></span></button>
+<div id="chatList" class="chat-list" role="log" aria-live="polite" tabindex="0"></div>
+<footer class="chat-foot">
+<div id="chatGuest" class="chat-guest"></div>
+<form id="chatForm" class="chat-form" hidden>
+<div id="chatPrev" class="chat-prev" hidden></div>
+<div class="chat-row">
+<button type="button" id="chatAttach" class="chat-ib" aria-label="Đính kèm ảnh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg></button>
+<input type="file" id="chatFile" accept="image/*" hidden>
+<label for="chatInput" class="sr-only">Nội dung thông báo</label>
+<textarea id="chatInput" rows="1" maxlength="1000" placeholder="Nhập thông báo cho mọi người…"></textarea>
+<button type="submit" id="chatSend" class="chat-send" aria-label="Gửi thông báo"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5l2.2 7.3L14 12l-8.8 1.2z"/></svg></button>
+</div>
+</form>
+</footer>
+</section>
+<div id="afkBar" aria-hidden="true"><span id="afkText"></span></div>
 <dialog id="reportDlg" class="report-dlg" aria-labelledby="reportTitle">
 <div class="report-head">
 <h3 id="reportTitle">Báo cáo điểm nguy hiểm</h3>
@@ -1183,10 +1280,33 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 <span class="report-opt-desc">Xem số điện thoại và mở nhanh Zalo của quản trị viên</span>
 </span>
 </button>
+<button type="button" class="report-option sos" id="reportSosBtn" aria-expanded="false">
+<span class="report-opt-ico admin" aria-hidden="true">🚨</span>
+<span class="report-opt-text">
+<span class="report-opt-title">Báo cáo khẩn cấp</span>
+<span class="report-opt-desc">Đếm ngược 5 giây rồi hiện số công an và đường tới nơi an toàn</span>
+</span>
+</button>
+</div>
+<div id="sosBox" class="sos-box" hidden>
+<div id="sosWait">
+<div class="sos-count" id="sosCount" aria-live="assertive">5</div>
+<div class="sos-track"><div id="sosBar"></div></div>
+<button type="button" class="btn" id="sosCancel">Hủy báo cáo khẩn cấp</button>
+</div>
+<div id="sosResult" hidden>
+<div class="sos-line"><span>Công an</span><a class="sos-call" href="tel:113">Gọi 113</a></div>
+<div class="sos-line"><span>Đơn vị cứu trợ</span><b class="sos-soon">Cập nhật sau</b></div>
+<button type="button" class="report-option" id="sosSafeBtn"><span class="report-opt-ico quick" aria-hidden="true">🛡️</span><span class="report-opt-text"><span class="report-opt-title">Chỉ đường tới nơi an toàn</span><span class="report-opt-desc">Lấy vị trí hiện tại và tìm điểm xanh lá gần nhất</span></span></button>
+<div id="sosSafeOut" class="radar-result-box" hidden></div>
+</div>
 </div>
 <div id="adminContactBox" class="admin-contact-box" hidden>
 <p class="admin-contact-note">Bấm vào số điện thoại để sao chép, hoặc bấm nút Zalo bên cạnh để mở trang liên hệ:</p>
 <div id="adminContactList"></div>
+<div id="contactLock" class="contact-lock" hidden><span>🔒 Đăng nhập Gmail để mở khóa số liên hệ admin</span><button type="button" class="btn" id="contactLoginBtn">Đăng nhập Google</button></div>
+<p class="contact-log-note">Mỗi lần sao chép số hoặc mở Zalo sẽ được ghi lại (Gmail và thời gian) để admin phát hiện người gọi phá.</p>
+
 </div>
 </dialog>
 <dialog id="coordDlg" aria-labelledby="coordTitle">
@@ -1901,6 +2021,16 @@ function playSfx(kind) {
   } else if (kind === "weather") {
    tone(493.88, "sine", now, .13, .042, 587.33);
    tone(739.99, "sine", now + .085, .16, .038, 880);
+  } else if (kind === "tick") {
+   tone(880, "sine", now, .05, .04);
+  } else if (kind === "heart") {
+   tone(660, "sine", now, .07, .045, 880);
+   tone(990, "sine", now + .06, .1, .04);
+  } else if (kind === "pop") {
+   tone(520, "triangle", now, .09, .04, 700);
+  } else if (kind === "send") {
+   tone(420, "sine", now, .07, .04, 640);
+   tone(640, "sine", now + .06, .09, .04, 900);
   }
  } catch (e) {}
 }
@@ -4047,31 +4177,6 @@ $("videoInput").addEventListener("change", function() {
 
 var pickLayer = L.layerGroup().addTo(map);
 
-function showPick(ll, text) {
- pickLayer.clearLayers();
- var box = el("div", "coord");
- box.appendChild(document.createTextNode(text));
- box.appendChild(el("br"));
- var b = el("button", "btn", "Sao chép tọa độ");
- b.type = "button";
- b.addEventListener("click", function() {
-  copyText(text, function(ok) {
-   playSfx("tap");
-   toast(ok ? "Đã sao chép tọa độ." : "Không sao chép được — bạn bôi đen và copy tay.", 3e3, ok ? "info" : "err");
-  });
- });
- box.appendChild(b);
- L.circleMarker(ll, {
-  radius: 6,
-  color: "#1d4ed8",
-  fillColor: "#3b82f6",
-  fillOpacity: .9,
-  weight: 2
- }).addTo(pickLayer);
- L.popup().setLatLng(ll).setContent(box).openOn(map);
- showRefNotice();
-}
-
 function hidePick() {
  pickLayer.clearLayers();
 }
@@ -4360,10 +4465,11 @@ var myDot = null, myLL = null, locating = false;
 function makeMyDot(ll) {
  return L.marker(ll, {
   icon: L.divIcon({className: "my-loc", html: '<i class="halo"></i><i class="core"></i>', iconSize: [44, 44], iconAnchor: [22, 22]}),
-  interactive: false,
-  keyboard: false,
+  interactive: true,
+  keyboard: true,
+  title: "Vị trí của tôi",
   zIndexOffset: 1000
- }).addTo(map);
+ }).on("click", function() { myLocPopup(); }).addTo(map);
 }
 
 function locateMe() {
@@ -4389,7 +4495,8 @@ map.on("locationfound", function(e) {
  if (locating) {
   locating = false;
   playSfx("success");
-  showPick(myLL, myLL.lat.toFixed(6) + ", " + myLL.lng.toFixed(6));
+  myAcc = e.accuracy || 0;
+   myLocPopup();
  }
 });
 
@@ -4407,50 +4514,56 @@ function openReportDialog() {
  toggleBtn.classList.remove("active");
  toggleBtn.setAttribute("aria-expanded", "false");
  playSfx("open");
+ if (window.sosReset) window.sosReset();
  dlg.showModal();
 }
 
 (function initReportDialog() {
  var dlg = $("reportDlg");
  var listEl = $("adminContactList");
- ADMIN_CONTACTS.forEach(function(c) {
-  var row = el("div", "contact-row");
-  var copyBtn = el("button", "phone-copy-btn");
-  copyBtn.type = "button";
-  copyBtn.setAttribute("aria-label", "Sao chép số điện thoại " + c.label);
-  var numSpan = el("span", null, c.label);
-  var tagSpan = el("span", "phone-copy-tag", "Sao chép");
-  copyBtn.appendChild(numSpan);
-  copyBtn.appendChild(tagSpan);
-  copyBtn.addEventListener("click", function() {
-   copyText(c.phone, function(ok) {
-    if (ok) {
-     playSfx("success");
-     copyBtn.classList.add("copied");
-     tagSpan.textContent = "Đã chép ✓";
-     toast("Đã sao chép số " + c.label, 2500, "info");
-     setTimeout(function() {
-      copyBtn.classList.remove("copied");
-      tagSpan.textContent = "Sao chép";
-     }, 2200);
-    } else {
-     toast("Không sao chép tự động được, hãy chép số: " + c.label, 3500, "err");
-    }
+ function logContact(act, c) {
+   if (!currentUser || !db) return;
+   db.collection("nhatKyLienHe").add({uid: currentUser.uid, email: currentUser.email, act: act, adm: c.phone.slice(-4), ts: serverTs()}).catch(function() {});
+  }
+  window.contactRender = function() {
+   var locked = !currentUser;
+   $("adminContactBox").classList.toggle("locked", locked);
+   $("contactLock").hidden = !locked;
+   listEl.inert = locked;
+   listEl.textContent = "";
+   ADMIN_CONTACTS.forEach(function(c) {
+    var label = locked ? c.label.slice(0, 4) + " ••• •••" : c.label;
+    var row = el("div", "contact-row"), copyBtn = el("button", "phone-copy-btn"), tagSpan = el("span", "phone-copy-tag", "Sao chép");
+    copyBtn.type = "button";
+    copyBtn.setAttribute("aria-label", "Sao chép số điện thoại " + label);
+    copyBtn.appendChild(el("span", null, label));
+    copyBtn.appendChild(tagSpan);
+    copyBtn.addEventListener("click", function() {
+     if (locked) return;
+     copyText(c.phone, function(ok) {
+      if (ok) {
+       playSfx("success");
+       logContact("copy_sdt", c);
+       copyBtn.classList.add("copied");
+       tagSpan.textContent = "Đã chép ✓";
+       toast("Đã sao chép số " + c.label, 2500, "info");
+       setTimeout(function() { copyBtn.classList.remove("copied"); tagSpan.textContent = "Sao chép"; }, 2200);
+      } else toast("Không sao chép tự động được, hãy chép số: " + c.label, 3500, "err");
+     });
+    });
+    var z = el("a", "zalo-btn");
+    if (!locked) { z.href = "https://zalo.me/" + c.phone; z.target = "_blank"; z.rel = "noopener noreferrer"; }
+    z.setAttribute("aria-label", "Mở Zalo liên hệ admin");
+    z.innerHTML = '<span class="zalo-badge" aria-hidden="true">Z</span><span>Zalo</span>';
+    z.addEventListener("click", function() { if (!locked) logContact("zalo", c); });
+    row.appendChild(copyBtn);
+    row.appendChild(z);
+    listEl.appendChild(row);
    });
-  });
-  var zaloLink = el("a", "zalo-btn");
-  zaloLink.href = "https://zalo.me/" + c.phone;
-  zaloLink.target = "_blank";
-  zaloLink.rel = "noopener noreferrer";
-  zaloLink.setAttribute("aria-label", "Mở Zalo liên hệ " + c.label);
-  zaloLink.innerHTML = '<span class="zalo-badge" aria-hidden="true">Z</span><span>Zalo</span>';
-  row.appendChild(copyBtn);
-  row.appendChild(zaloLink);
-  listEl.appendChild(row);
- });
- $("reportQuickBtn").addEventListener("click", function() {
+  };
+  $("reportQuickBtn").addEventListener("click", function() {
   dlg.close();
-  window.open(REPORT_URL, "_blank", "noopener,noreferrer");
+  quickReport();
  });
  $("reportAdminToggleBtn").addEventListener("click", function() {
   var box = $("adminContactBox");
@@ -5534,6 +5647,7 @@ if (!FIREBASE_READY) {
    setPlacing(false);
   }
   updateAuthUI();
+  chatAuthChanged();
   points.forEach(function(d) {
    refresh(d.id);
   });
@@ -5574,6 +5688,398 @@ if (!FIREBASE_READY) {
   console.warn("Không nối được màn hình chờ", e);
  }
 })();
+
+var CHAT_KEYS = {"khanhnguyen1511209@gmail.com": "khanh", "tinhnhuw3007@gmail.com": "nhu"};
+var CHAT_TTL = 864e6, AFK_MS = 3e4, REPORT_ENTRY = "";
+var CHAT_AVA = {
+ khanh: '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#92400e"/><path d="M4 27 14 12l5 6 4-4 9 13z" fill="#fde68a"/><circle cx="22" cy="25" r="2.2" fill="#78350f"/><circle cx="27" cy="22" r="1.6" fill="#78350f"/></svg>',
+ nhu: '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#075985"/><path d="M8 17 18 9l10 8z" fill="#e0f2fe"/><rect x="11" y="17" width="14" height="7" fill="#e0f2fe"/><path d="M3 25q3-3 6 0t6 0 6 0 6 0 6 0V36H3z" fill="#38bdf8"/></svg>'
+};
+var HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>';
+var chatOpen = false, chatMsgs = [], chatPhoto = null, chatFirst = true, chatAnim = false, myAcc = 0;
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function chatKey() { return currentUser && currentUser.email ? CHAT_KEYS[currentUser.email.toLowerCase()] || null : null; }
+function chatVisible() {
+ var now = Date.now();
+ return chatMsgs.filter(function(m) { return m.ghim || !m.exp || m.exp > now; });
+}
+function chatErr(err) {
+ toast(err && err.code === "permission-denied" ? "Bị từ chối quyền ghi. Hãy cập nhật firestore.rules mới nhất." : "Không thực hiện được: " + (err && err.message || err), 5e3, "err");
+}
+function dayLabel(d) {
+ var t = new Date, y = new Date(Date.now() - 864e5);
+ if (d.toDateString() === t.toDateString()) return "Hôm nay";
+ if (d.toDateString() === y.toDateString()) return "Hôm qua";
+ return d.toLocaleDateString("vi-VN");
+}
+function hhmm(ms) {
+ var d = new Date(ms), p = function(n) { return n < 10 ? "0" + n : "" + n; };
+ return p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function msgPreview(m) { return m.text ? m.text.replace(/\s+/g, " ") : "📷 Hình ảnh mới"; }
+
+function toggleHeart(m, on) {
+ var f = {};
+ f["tim." + currentUser.uid] = on ? true : firebase.firestore.FieldValue.delete();
+ playSfx(on ? "heart" : "tap");
+ db.collection("thongBao").doc(m.id).update(f).catch(chatErr);
+}
+
+function chatRender() {
+ var list = $("chatList");
+ var st = list.scrollTop, near = list.scrollHeight - st - list.clientHeight < 140 || !list.childElementCount;
+ var vis = chatVisible(), prev = null, i = 0, admin = chatKey();
+ list.textContent = "";
+ if (!vis.length) list.appendChild(el("div", "chat-empty", "Chưa có thông báo nào. Khi có tin khẩn cấp hoặc thông tin lũ lụt mới, admin sẽ đăng tại đây."));
+ vis.forEach(function(m) {
+  var day = new Date(m.t).toDateString();
+  if (!prev || prev.day !== day) {
+   list.appendChild(el("div", "chat-day", dayLabel(new Date(m.t))));
+   prev = null;
+  }
+  var first = !prev || prev.from !== m.from || m.t - prev.t > 6e5;
+  var row = el("div", "chat-row-m" + (first ? " first" : "") + (m.ghim ? " pinned" : "") + (chatAnim ? " enter" : ""));
+  row.id = "cm-" + m.id;
+  row.style.setProperty("--i", Math.min(i++, 12));
+  var av = el("span", "chat-ava");
+  if (first) av.innerHTML = CHAT_AVA[m.from] || "";
+  row.appendChild(av);
+  var col = el("div", "chat-col");
+  if (first) col.appendChild(el("div", "chat-name", "Admin"));
+  var b = el("div", "chat-bub");
+  if (m.text) b.appendChild(el("p", "chat-txt", m.text));
+  if (/^data:image\//.test(m.anh)) {
+   var im = el("img", "chat-img");
+   im.src = m.anh;
+   im.alt = "Ảnh đính kèm thông báo";
+   im.loading = "lazy";
+   im.addEventListener("click", function() { openPhotoViewer(m.anh, "Ảnh thông báo"); });
+   b.appendChild(im);
+  }
+  var meta = el("div", "chat-meta");
+  if (m.ghim) meta.appendChild(el("span", null, "📌"));
+  meta.appendChild(el("time", null, hhmm(m.t)));
+  var n = Object.keys(m.tim).length, mine = !!(currentUser && m.tim[currentUser.uid]);
+  var hb = el("button", "chat-heart" + (mine ? " on" : ""));
+  hb.type = "button";
+  hb.setAttribute("aria-pressed", mine ? "true" : "false");
+  hb.setAttribute("aria-label", "Thả tim" + (n ? ", " + n + " tim" : ""));
+  hb.innerHTML = HEART_SVG + "<span>" + (n || "") + "</span>";
+  hb.addEventListener("click", function() {
+   if (!currentUser) {
+    playSfx("tap");
+    toast("Hãy đăng nhập để mở khóa tính năng tương tác tin nhắn.", 3200, "info");
+    return;
+   }
+   toggleHeart(m, !mine);
+  });
+  meta.appendChild(hb);
+  if (admin) {
+   var pb = el("button", "chat-mini", m.ghim ? "Bỏ ghim" : "Ghim");
+   pb.type = "button";
+   pb.addEventListener("click", function() {
+    playSfx("tap");
+    db.collection("thongBao").doc(m.id).update(m.ghim ? {ghim: false, expireAt: firebase.firestore.Timestamp.fromMillis(Date.now() + CHAT_TTL)} : {ghim: true, expireAt: null}).catch(chatErr);
+   });
+   var db2 = el("button", "chat-mini", "Thu hồi");
+   db2.type = "button";
+   var armed = false;
+   db2.addEventListener("click", function() {
+    if (!armed) {
+     armed = true;
+     db2.textContent = "Bấm lần nữa để xóa";
+     db2.classList.add("warn");
+     setTimeout(function() { armed = false; db2.textContent = "Thu hồi"; db2.classList.remove("warn"); }, 3e3);
+     return;
+    }
+    playSfx("close");
+    db.collection("thongBao").doc(m.id).delete().catch(chatErr);
+   });
+   meta.appendChild(pb);
+   meta.appendChild(db2);
+  }
+  b.appendChild(meta);
+  col.appendChild(b);
+  row.appendChild(col);
+  list.appendChild(row);
+  prev = {from: m.from, t: m.t, day: day};
+ });
+ chatAnim = false;
+ list.scrollTop = near ? list.scrollHeight : st;
+ var pins = vis.filter(function(m) { return m.ghim; }), bar = $("chatPinBar");
+ bar.hidden = !pins.length;
+ if (pins.length) {
+  var p = pins[pins.length - 1];
+  $("chatPinText").textContent = msgPreview(p) + (pins.length > 1 ? "  (+" + (pins.length - 1) + " tin ghim)" : "");
+  bar.onclick = function() {
+   var r = $("cm-" + p.id);
+   if (!r) return;
+   r.scrollIntoView({block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth"});
+   r.classList.add("flash");
+   setTimeout(function() { r.classList.remove("flash"); }, 1500);
+  };
+ }
+}
+
+function chatMarkSeen() {
+ lsSet("tb_chat_seen", String(Date.now()));
+ $("chatDot").hidden = true;
+}
+function chatNewest() {
+ var v = chatVisible();
+ return v.length ? v[v.length - 1] : null;
+}
+function chatInit() {
+ db.collection("thongBao").orderBy("ts", "desc").limit(150).onSnapshot(function(snap) {
+  var arr = [];
+  snap.forEach(function(doc) {
+   var x = doc.data();
+   arr.push({id: doc.id, text: x.text || "", anh: x.anh || "", from: x.from, t: x.ts && x.ts.toMillis ? x.ts.toMillis() : Date.now(), ghim: !!x.ghim, exp: x.expireAt && x.expireAt.toMillis ? x.expireAt.toMillis() : 0, tim: x.tim || {}});
+  });
+  arr.sort(function(a, b) { return a.t - b.t; });
+  var old = chatMsgs;
+  chatMsgs = arr;
+  var nw = chatNewest();
+  if (!chatFirst && nw && !old.some(function(o) { return o.id === nw.id; })) {
+   if (chatOpen) { playSfx("pop"); chatMarkSeen(); } else {
+    $("chatDot").hidden = false;
+    playSfx("alert");
+    toast("📢 Có thông báo mới từ admin", 3500, "info");
+   }
+  }
+  if (chatFirst && nw && nw.t > Number(lsGet("tb_chat_seen") || 0)) $("chatDot").hidden = false;
+  chatFirst = false;
+  chatRender();
+  afkRefresh();
+  chatCleanup();
+ }, function(err) { console.warn("thongBao:", err && err.code); });
+}
+
+function chatCleanup() {
+ if (!isAdmin || !db) return;
+ var now = Date.now();
+ chatMsgs.filter(function(m) { return !m.ghim && m.exp && m.exp < now; }).slice(0, 20).forEach(function(m) {
+  db.collection("thongBao").doc(m.id).delete().catch(function() {});
+ });
+}
+
+function chatAuthChanged() {
+ var k = chatKey(), g = $("chatGuest");
+ $("chatForm").hidden = !k;
+ g.hidden = !!k;
+ g.textContent = "";
+ if (!k) {
+  g.appendChild(el("span", null, currentUser ? "Chỉ admin được gửi thông báo. Bạn có thể thả tim ♥ lên từng tin." : "Chỉ admin được gửi thông báo. Đăng nhập để thả tim ♥ lên tin nhắn."));
+  if (!currentUser) {
+   var lb = el("button", "btn", "Đăng nhập");
+   lb.type = "button";
+   lb.addEventListener("click", function() { if (loginBtn) loginBtn.click(); });
+   g.appendChild(lb);
+  }
+ }
+ chatRender();
+ chatCleanup();
+ if (window.contactRender) window.contactRender();
+}
+
+function openChatDrawer() {
+ playSfx("open");
+ if (areaModalOpen) closeAreaModal(true);
+ if (newsOpen) closeNewsDrawer(true);
+ if (weatherOpen) closeWeatherDrawer(true);
+ closeTopMenu();
+ collapseAllTwoStep();
+ closeLeftPopovers();
+ chatOpen = true;
+ var d = $("chatDrawer");
+ d.hidden = false;
+ d.setAttribute("aria-hidden", "false");
+ chatAnim = !prefersReducedMotion();
+ chatRender();
+ chatMarkSeen();
+ requestAnimationFrame(function() { d.classList.add("open"); });
+ setTimeout(function() { var l = $("chatList"); l.scrollTop = l.scrollHeight; $("chatCloseBtn").focus({preventScroll: true}); }, 200);
+}
+function closeChatDrawer(immediate) {
+ if (!chatOpen) return;
+ chatOpen = false;
+ var d = $("chatDrawer");
+ d.classList.remove("open");
+ d.setAttribute("aria-hidden", "true");
+ if (!immediate) playSfx("close");
+ function fin() { if (!chatOpen) { d.hidden = true; $("headerArrowBtn").focus({preventScroll: true}); } }
+ if (immediate || prefersReducedMotion()) fin(); else setTimeout(fin, 320);
+}
+
+(function initChatUI() {
+ var input = $("chatInput"), form = $("chatForm"), send = $("chatSend");
+ $("menuChatBtn").addEventListener("click", openChatDrawer);
+ $("chatCloseBtn").addEventListener("click", function() { closeChatDrawer(false); });
+ document.addEventListener("keydown", function(e) { if (e.key === "Escape" && chatOpen) closeChatDrawer(false); });
+ [ "openWeatherDrawer", "openNewsDrawer" ].forEach(function(n) {
+  var f = window[n];
+  if (typeof f === "function") window[n] = function() { closeChatDrawer(true); return f.apply(this, arguments); };
+ });
+ input.addEventListener("input", function() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 120) + "px"; });
+ input.addEventListener("keydown", function(e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); } });
+ $("chatAttach").addEventListener("click", function() { $("chatFile").click(); });
+ function clearPhoto() { chatPhoto = null; $("chatPrev").hidden = true; $("chatPrev").textContent = ""; $("chatFile").value = ""; }
+ $("chatFile").addEventListener("change", function() {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  processPhoto(f, function(out) {
+   if (!out) { toast("Không dùng được ảnh này (quá lớn hoặc không đọc được).", 3500, "err"); clearPhoto(); return; }
+   chatPhoto = out;
+   var pv = $("chatPrev"), im = el("img");
+   im.src = out;
+   im.alt = "Ảnh sắp gửi";
+   var rm = el("button", "btn", "Bỏ ảnh");
+   rm.type = "button";
+   rm.addEventListener("click", clearPhoto);
+   pv.textContent = "";
+   pv.appendChild(im);
+   pv.appendChild(rm);
+   pv.hidden = false;
+  });
+ });
+ form.addEventListener("submit", function(e) {
+  e.preventDefault();
+  var k = chatKey(), t = input.value.trim();
+  if (!k || !db || !t && !chatPhoto) return;
+  send.disabled = true;
+  var doc = {from: k, ts: serverTs(), ghim: false, expireAt: firebase.firestore.Timestamp.fromMillis(Date.now() + CHAT_TTL), tim: {}};
+  if (t) doc.text = t;
+  if (chatPhoto) doc.anh = chatPhoto;
+  db.collection("thongBao").add(doc).then(function() {
+   input.value = "";
+   input.style.height = "auto";
+   clearPhoto();
+   playSfx("send");
+  }).catch(chatErr).then(function() { send.disabled = false; });
+ });
+})();
+
+var afkT = null, afkOn = false, afkLast = 0;
+function afkRefresh() {
+ var m = chatNewest(), t = $("afkText");
+ if (!m) { t.textContent = ""; return; }
+ var s = "📢  " + msgPreview(m);
+ if (t.textContent !== s) {
+  t.textContent = s;
+  $("afkBar").style.setProperty("--afk-dur", Math.max(14, Math.round(s.length * .22 + 12)) + "s");
+ }
+}
+function afkShow() {
+ afkT = null;
+ var busy = document.hidden || chatOpen || newsOpen || weatherOpen || areaModalOpen || document.querySelector("dialog[open]");
+ if (busy || !chatNewest()) { afkReset(true); return; }
+ afkRefresh();
+ afkOn = true;
+ $("afkBar").classList.add("show");
+}
+function afkReset(force) {
+ var now = Date.now();
+ if (!force && !afkOn && now - afkLast < 500) return;
+ afkLast = now;
+ if (afkOn) { afkOn = false; $("afkBar").classList.remove("show"); }
+ clearTimeout(afkT);
+ afkT = setTimeout(afkShow, AFK_MS);
+}
+[ "pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll" ].forEach(function(ev) {
+ document.addEventListener(ev, function() { afkReset(false); }, {passive: true, capture: true});
+});
+afkReset(true);
+
+function myLocPopup() {
+ if (!myLL) return;
+ var la = myLL.lat.toFixed(6), ln = myLL.lng.toFixed(6), txt = la + ", " + ln, box = el("div", "myloc-pop");
+ box.appendChild(el("strong", null, "Vị trí của tôi"));
+ box.appendChild(el("br"));
+ box.appendChild(el("b", null, txt));
+ if (myAcc) box.appendChild(el("div", null, "Sai số khoảng ±" + Math.round(myAcc) + " m"));
+ var row = el("div", "myloc-act"), c = el("button", "btn", "Sao chép"), s = el("button", "btn", "Chia sẻ");
+ c.type = s.type = "button";
+ c.addEventListener("click", function() {
+  copyText(txt, function(ok) { playSfx("tap"); toast(ok ? "Đã sao chép tọa độ." : "Không sao chép được — hãy bôi đen và copy tay.", 3e3, ok ? "info" : "err"); });
+ });
+ s.addEventListener("click", function() {
+  var msg = "Vị trí của mình: " + txt + " https://www.google.com/maps?q=" + la + "," + ln;
+  if (navigator.share) navigator.share({title: "Vị trí của tôi", text: msg}).catch(function() {});
+  else copyText(msg, function(ok) { toast(ok ? "Đã sao chép tọa độ kèm liên kết Google Maps, bạn dán vào tin nhắn để gửi." : "Không chia sẻ được.", 3500, ok ? "info" : "err"); });
+ });
+ row.appendChild(c);
+ row.appendChild(s);
+ box.appendChild(row);
+ L.popup({offset: [0, -14]}).setLatLng(myLL).setContent(box).openOn(map);
+}
+
+function quickReport() {
+ var w = window.open("", "_blank");
+ if (w) { try { w.document.write("Đang mở biểu mẫu…"); } catch (e) {} }
+ function go(u) { if (w) w.location.href = u; else window.open(u, "_blank", "noopener,noreferrer"); }
+ if (!navigator.geolocation) { go(REPORT_URL); return; }
+ toast("Đang lấy vị trí để điền sẵn vào biểu mẫu…", 2500, "info");
+ navigator.geolocation.getCurrentPosition(function(p) {
+  var la = p.coords.latitude.toFixed(6), ln = p.coords.longitude.toFixed(6);
+  var txt = "Vị trí GPS người báo: " + la + ", " + ln + " (sai số ±" + Math.round(p.coords.accuracy) + " m) https://maps.google.com/?q=" + la + "," + ln;
+  if (REPORT_ENTRY) go(REPORT_URL + "?usp=pp_url&" + REPORT_ENTRY + "=" + encodeURIComponent(txt));
+  else copyText(txt, function(ok) {
+   toast(ok ? "Đã sao chép vị trí của bạn — hãy dán vào ô “Vị trí cụ thể”." : "Hãy ghi vị trí vào biểu mẫu: " + la + ", " + ln, 6e3, "info");
+   go(REPORT_URL);
+  });
+ }, function() {
+  toast("Không lấy được vị trí, bạn tự ghi vị trí vào biểu mẫu.", 3500, "info");
+  go(REPORT_URL);
+ }, {enableHighAccuracy: true, timeout: 7e3, maximumAge: 3e4});
+}
+
+(function initSos() {
+ var btn = $("reportSosBtn"), box = $("sosBox"), res = $("sosResult"), tmr = null;
+ function reset() {
+  clearInterval(tmr);
+  tmr = null;
+  box.hidden = true;
+  res.hidden = true;
+  $("sosSafeOut").hidden = true;
+  $("sosWait").hidden = false;
+  btn.classList.remove("active");
+  btn.setAttribute("aria-expanded", "false");
+ }
+ window.sosReset = reset;
+ btn.addEventListener("click", function() {
+  if (tmr || !res.hidden) { reset(); return; }
+  var n = 5, bar = $("sosBar");
+  box.hidden = false;
+  $("sosWait").hidden = false;
+  btn.classList.add("active");
+  btn.setAttribute("aria-expanded", "true");
+  $("sosCount").textContent = n;
+  bar.style.transition = "none";
+  bar.style.width = "0";
+  void bar.offsetWidth;
+  bar.style.transition = "width 5s linear";
+  bar.style.width = "100%";
+  playSfx("tick");
+  tmr = setInterval(function() {
+   n--;
+   if (n > 0) { $("sosCount").textContent = n; playSfx("tick"); return; }
+   clearInterval(tmr);
+   tmr = null;
+   $("sosWait").hidden = true;
+   res.hidden = false;
+   playSfx("alert");
+  }, 1e3);
+ });
+ $("sosCancel").addEventListener("click", function() { reset(); toast("Đã hủy báo cáo khẩn cấp.", 2e3, "info"); });
+ $("sosSafeBtn").addEventListener("click", function() { runSafeShelterRadar($("sosSafeOut")); });
+ $("reportDlg").addEventListener("close", reset);
+ $("contactLoginBtn").addEventListener("click", function() { if (loginBtn) loginBtn.click(); });
+})();
+
+if (typeof db !== "undefined" && db) chatInit();
+chatAuthChanged();
 
 if ("serviceWorker" in navigator) {
  navigator.serviceWorker.getRegistrations().then(function(rs) {
