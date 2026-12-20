@@ -676,6 +676,22 @@ button,a,input,select,textarea{touch-action:manipulation}
 .admin-contact-box.locked #adminContactList{filter:blur(4px);opacity:.5;user-select:none}
 .contact-lock{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;background:rgba(248, 250, 252, .62);font-size:.86rem;color:#0f172a}
 .contact-log-note{margin:8px 0 0;font-size:.74rem;color:#566659}
+
+.guide-prompt{position:fixed;inset:0;z-index:8000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity var(--motion-med) ease}
+.guide-prompt.open{opacity:1}
+.guide-card{width:min(92vw,400px);box-sizing:border-box;padding:22px 20px 18px;border-radius:20px;background:linear-gradient(165deg,#ffffff 0%,#f0fdf4 100%);border:2px solid #86efac;box-shadow:0 20px 50px rgba(15,23,42,.4);text-align:center;transform:translateY(24px) scale(.94);opacity:0;transition:transform 420ms cubic-bezier(.34,1.4,.64,1),opacity var(--motion-med) ease}
+.guide-prompt.open .guide-card{transform:none;opacity:1}
+.guide-ico{font-size:2.4rem;line-height:1;display:inline-block;animation:hwdFloat 3.2s ease-in-out infinite}
+.guide-card h2{margin:8px 0 6px;font-size:1.15rem;font-weight:800;color:#14532d}
+.guide-card p{margin:0 0 16px;font-size:.9rem;line-height:1.45;color:#334155}
+.guide-actions{display:flex;flex-direction:column;gap:10px}
+.guide-btn{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid transparent;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;transition:transform 140ms ease,background var(--motion-fast) ease}
+.guide-btn:active{transform:scale(.97)}
+.guide-btn.watch{background:#15803d;color:#ffffff;border-color:#14532d}
+.guide-btn.watch:hover{background:#166534}
+.guide-btn.known{background:#ffffff;color:#14532d;border-color:#86efac}
+.guide-btn.known:hover{background:#f0fdf4}
+@media (prefers-reduced-motion:reduce){.guide-ico{animation:none}.guide-card{transition:opacity .15s}}
 </style>
 </head>
 <body>
@@ -696,7 +712,6 @@ button,a,input,select,textarea{touch-action:manipulation}
 <div class="sp-tip sp-rise" style="--d:.28s">💡 <span id="splashTip">Không lội qua suối, ngầm tràn hoặc đường ngập khi nước chảy xiết.</span></div>
 <button type="button" class="sp-go sp-rise" id="splashGo" style="--d:.35s">Bắt đầu nào!</button>
 <p class="sp-hint sp-rise" style="--d:.42s">Chạm vào màn hình để vào nhanh hơn</p>
-<p class="sp-foot sp-rise" style="--d:.42s">Bản thử nghiệm · Dữ liệu chưa được xác minh.</p>
 </div>
 </div>
 </div>
@@ -936,7 +951,6 @@ button,a,input,select,textarea{touch-action:manipulation}
 </button>
 </div>
 <h1>Bản đồ an toàn đường đến trường - Trà Bồng</h1>
-<p>Bản thử nghiệm. Dữ liệu chưa được xác minh.</p>
 <p id="connectionStatus" class="status" hidden></p>
 <button type="button" id="headerArrowBtn" class="header-arrow-btn" aria-label="Mở menu điều hướng" aria-expanded="false">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1270,7 +1284,7 @@ button,a,input,select,textarea{touch-action:manipulation}
 <span class="report-opt-ico quick" aria-hidden="true">📝</span>
 <span class="report-opt-text">
 <span class="report-opt-title">Báo cáo nhanh</span>
-<span class="report-opt-desc">Mở biểu mẫu Google Form để gửi vị trí và mô tả điểm nguy hiểm</span>
+<span class="report-opt-desc">Mở thẳng biểu mẫu Google Form để gửi vị trí và mô tả điểm nguy hiểm</span>
 </span>
 </button>
 <button type="button" class="report-option" id="reportAdminToggleBtn" aria-expanded="false">
@@ -1348,6 +1362,17 @@ button,a,input,select,textarea{touch-action:manipulation}
 <button type="button" class="btn primary" id="setClose">Đóng</button>
 </div>
 </dialog>
+<div id="guidePrompt" class="guide-prompt" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
+<div class="guide-card">
+<span class="guide-ico" aria-hidden="true">🗺️</span>
+<h2 id="guideTitle">Bạn đã biết cách dùng bản đồ chưa?</h2>
+<p>Nếu chưa, hãy xem video hướng dẫn ngắn để dùng bản đồ dễ hơn.</p>
+<div class="guide-actions">
+<button type="button" class="guide-btn watch" id="guideWatchBtn">▶ Chưa, xem video hướng dẫn</button>
+<button type="button" class="guide-btn known" id="guideKnownBtn">Đã biết, không hiện lại</button>
+</div>
+</div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -5690,7 +5715,7 @@ if (!FIREBASE_READY) {
 })();
 
 var CHAT_KEYS = {"khanhnguyen1511209@gmail.com": "khanh", "tinhnhuw3007@gmail.com": "nhu"};
-var CHAT_TTL = 864e6, AFK_MS = 3e4, REPORT_ENTRY = "";
+var CHAT_TTL = 864e6, AFK_MS = 3e4;
 var CHAT_AVA = {
  khanh: '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#92400e"/><path d="M4 27 14 12l5 6 4-4 9 13z" fill="#fde68a"/><circle cx="22" cy="25" r="2.2" fill="#78350f"/><circle cx="27" cy="22" r="1.6" fill="#78350f"/></svg>',
  nhu: '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#075985"/><path d="M8 17 18 9l10 8z" fill="#e0f2fe"/><rect x="11" y="17" width="14" height="7" fill="#e0f2fe"/><path d="M3 25q3-3 6 0t6 0 6 0 6 0 6 0V36H3z" fill="#38bdf8"/></svg>'
@@ -6016,23 +6041,7 @@ function myLocPopup() {
 }
 
 function quickReport() {
- var w = window.open("", "_blank");
- if (w) { try { w.document.write("Đang mở biểu mẫu…"); } catch (e) {} }
- function go(u) { if (w) w.location.href = u; else window.open(u, "_blank", "noopener,noreferrer"); }
- if (!navigator.geolocation) { go(REPORT_URL); return; }
- toast("Đang lấy vị trí để điền sẵn vào biểu mẫu…", 2500, "info");
- navigator.geolocation.getCurrentPosition(function(p) {
-  var la = p.coords.latitude.toFixed(6), ln = p.coords.longitude.toFixed(6);
-  var txt = "Vị trí GPS người báo: " + la + ", " + ln + " (sai số ±" + Math.round(p.coords.accuracy) + " m) https://maps.google.com/?q=" + la + "," + ln;
-  if (REPORT_ENTRY) go(REPORT_URL + "?usp=pp_url&" + REPORT_ENTRY + "=" + encodeURIComponent(txt));
-  else copyText(txt, function(ok) {
-   toast(ok ? "Đã sao chép vị trí của bạn — hãy dán vào ô “Vị trí cụ thể”." : "Hãy ghi vị trí vào biểu mẫu: " + la + ", " + ln, 6e3, "info");
-   go(REPORT_URL);
-  });
- }, function() {
-  toast("Không lấy được vị trí, bạn tự ghi vị trí vào biểu mẫu.", 3500, "info");
-  go(REPORT_URL);
- }, {enableHighAccuracy: true, timeout: 7e3, maximumAge: 3e4});
+ window.open(REPORT_URL, "_blank", "noopener,noreferrer");
 }
 
 (function initSos() {
@@ -6080,6 +6089,38 @@ function quickReport() {
 
 if (typeof db !== "undefined" && db) chatInit();
 chatAuthChanged();
+
+var GUIDE_VIDEO_URL = "";
+
+(function initGuidePrompt() {
+ var KEY = "trabong_guide_known_v1", box = $("guidePrompt");
+ if (!box || lsGet(KEY) === "1" || !window.SplashGate) return;
+ function onKey(e) { if (e.key === "Escape") hide(); }
+ function hide() {
+  document.removeEventListener("keydown", onKey);
+  box.classList.remove("open");
+  setTimeout(function() { box.hidden = true; }, prefersReducedMotion() ? 0 : 320);
+ }
+ function show() {
+  box.hidden = false;
+  requestAnimationFrame(function() { box.classList.add("open"); });
+  playSfx("open");
+  document.addEventListener("keydown", onKey);
+  $("guideWatchBtn").focus({preventScroll: true});
+ }
+ $("guideKnownBtn").addEventListener("click", function() {
+  lsSet(KEY, "1");
+  playSfx("tap");
+  hide();
+ });
+ $("guideWatchBtn").addEventListener("click", function() {
+  if (safeUrl(GUIDE_VIDEO_URL)) {
+   window.open(GUIDE_VIDEO_URL, "_blank", "noopener,noreferrer");
+   hide();
+  } else toast("Video hướng dẫn sắp có, bạn quay lại xem sau nhé.", 3500, "info");
+ });
+ window.SplashGate.onClose(function() { setTimeout(show, 350); });
+})();
 
 if ("serviceWorker" in navigator) {
  navigator.serviceWorker.getRegistrations().then(function(rs) {
