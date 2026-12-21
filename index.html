@@ -692,6 +692,25 @@ button,a,input,select,textarea{touch-action:manipulation}
 .guide-btn.known{background:#ffffff;color:#14532d;border-color:#86efac}
 .guide-btn.known:hover{background:#f0fdf4}
 @media (prefers-reduced-motion:reduce){.guide-ico{animation:none}.guide-card{transition:opacity .15s}}
+.guide-modal{z-index:8100}
+.gm-card{display:flex;flex-direction:column;max-height:92vh;max-height:92dvh;text-align:left;padding:14px 16px 16px}
+.gm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.gm-count{font-size:.8rem;font-weight:700;color:#166534}
+.gm-close{width:36px;height:36px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:1rem;font-weight:800;cursor:pointer}
+.gm-body{flex:1;min-height:0;overflow-y:auto;padding:2px 2px 8px}
+.gm-ico{font-size:2.2rem;line-height:1;text-align:center}
+.gm-body h2{margin:6px 0 8px;text-align:center}
+.gm-body p{margin:0 0 10px;text-align:left}
+.gm-item{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin-bottom:6px;border-radius:12px;background:#fff;border:1px solid #d1fae5;font-size:.88rem;line-height:1.4;color:#1e293b}
+.gm-item .gi{flex:none;font-size:1.25rem;line-height:1.2}
+.gm-item b{color:#14532d}
+.gm-note{padding:8px 10px;border-radius:10px;background:#fef3c7;border:1px solid #fcd34d;color:#78350f;font-size:.82rem;line-height:1.4;font-weight:600}
+.gm-dots{display:flex;justify-content:center;gap:6px;margin:6px 0 10px}
+.gm-dots i{width:8px;height:8px;border-radius:50%;background:#cbd5e1}
+.gm-dots i.on{background:#15803d;width:20px;border-radius:4px}
+.gm-nav{display:flex;gap:10px}
+.gm-nav .guide-btn{flex:1}
+.gm-nav .guide-btn[hidden],.guide-actions[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -974,6 +993,10 @@ button,a,input,select,textarea{touch-action:manipulation}
 <button type="button" id="menuNewsBtn" class="menu-item">
 <span aria-hidden="true">📰</span>
 <span>Tin tức</span>
+</button>
+<button type="button" id="menuGuideBtn" class="menu-item">
+<span aria-hidden="true">📖</span>
+<span>Hướng dẫn sử dụng</span>
 </button>
 <button type="button" id="menuChatBtn" class="menu-item">
 <span aria-hidden="true">📢</span>
@@ -1366,10 +1389,25 @@ button,a,input,select,textarea{touch-action:manipulation}
 <div class="guide-card">
 <span class="guide-ico" aria-hidden="true">🗺️</span>
 <h2 id="guideTitle">Bạn đã biết cách dùng bản đồ chưa?</h2>
-<p>Nếu chưa, hãy xem video hướng dẫn ngắn để dùng bản đồ dễ hơn.</p>
+<p>Nếu chưa, hãy xem hướng dẫn ngắn (7 trang) để dùng bản đồ dễ hơn.</p>
 <div class="guide-actions">
-<button type="button" class="guide-btn watch" id="guideWatchBtn">▶ Chưa, xem video hướng dẫn</button>
+<button type="button" class="guide-btn watch" id="guideWatchBtn">📖 Chưa, xem hướng dẫn</button>
 <button type="button" class="guide-btn known" id="guideKnownBtn">Đã biết, không hiện lại</button>
+</div>
+</div>
+</div>
+<div id="guideModal" class="guide-prompt guide-modal" role="dialog" aria-modal="true" aria-label="Hướng dẫn sử dụng bản đồ" hidden>
+<div class="guide-card gm-card">
+<div class="gm-head"><span id="guideCount" class="gm-count"></span><button type="button" id="guideClose" class="gm-close" aria-label="Đóng hướng dẫn">✕</button></div>
+<div id="guideBody" class="gm-body"></div>
+<div id="guideDots" class="gm-dots" aria-hidden="true"></div>
+<div class="gm-nav">
+<button type="button" class="guide-btn known" id="guideBack">← Quay lại</button>
+<button type="button" class="guide-btn watch" id="guideNext">Tiếp →</button>
+</div>
+<div id="guideEnd" class="guide-actions" hidden>
+<button type="button" class="guide-btn watch" id="guideDone">✓ Đã hiểu, bắt đầu dùng</button>
+<button type="button" class="guide-btn known" id="guideRestart">↺ Xem lại từ đầu</button>
 </div>
 </div>
 </div>
@@ -6090,36 +6128,90 @@ function quickReport() {
 if (typeof db !== "undefined" && db) chatInit();
 chatAuthChanged();
 
-var GUIDE_VIDEO_URL = "";
-
-(function initGuidePrompt() {
- var KEY = "trabong_guide_known_v1", box = $("guidePrompt");
- if (!box || lsGet(KEY) === "1" || !window.SplashGate) return;
- function onKey(e) { if (e.key === "Escape") hide(); }
- function hide() {
-  document.removeEventListener("keydown", onKey);
-  box.classList.remove("open");
-  setTimeout(function() { box.hidden = true; }, prefersReducedMotion() ? 0 : 320);
+(function initGuide() {
+ var KEY = "trabong_guide_known_v1", prompt = $("guidePrompt"), modal = $("guideModal");
+ var PAGES = [
+  {icon: "🗺️", title: "Bản đồ này để làm gì?", lead: "Bản đồ cho em biết đoạn đường nào đang nguy hiểm khi mưa lũ (sạt lở, ngập, nước dâng) và nên làm gì. Hãy xem trước khi ra khỏi nhà.", lead2: "Luôn nhớ 3 bước:", items: [["✋", "Dừng lại", ""], ["↩️", "Quay đầu", ""], ["📍", "Tìm nơi an toàn", ""]]},
+  {icon: "🎨", title: "Đọc 4 màu ghim", items: [["🔴", "Đỏ:", "đang có thiên tai, tuyệt đối không đi qua."], ["🟡", "Vàng:", "có nguy cơ, tránh đi khi mưa lớn."], ["🟢", "Xanh lá:", "nơi an toàn, có thể chạy tới để trú."], ["🔵", "Xanh dương:", "đã khắc phục tạm thời, vẫn nên chú ý."]]},
+  {icon: "👆", title: "Bấm vào ghim để biết cách xử lý", lead: "Bấm 1 ghim bất kỳ, bảng thông tin hiện ra:", items: [["📝", "Tên nguy hiểm và ngày cập nhật:", "xem thông tin còn mới không."], ["✅", "Nên làm gì:", "đọc mục này đầu tiên."], ["🧭", "Mở trong Google Maps:", "xem đường đi."], ["⭕", "Phạm vi:", "hiện vòng tròn vùng nguy hiểm trên bản đồ."], ["🛡️", "Ghim xanh lá", "có nút Chỉ đường tới nơi an toàn."]]},
+  {icon: "📱", title: "Các nút bên trái", note: "Mỗi nút bấm 2 lần: lần 1 hiện tên nút, lần 2 mới chạy.", items: [["📍", "Vị trí của tôi:", "hiện chấm xanh chỗ em đứng. Nếu em đang trong vùng đỏ hoặc vàng, web sẽ báo cảnh báo."], ["📡", "Rà soát:", "tìm điểm nguy hiểm gần nhất, hoặc nơi an toàn gần nhất kèm chỉ đường."], ["🎨", "Phân loại:", "bật hoặc tắt từng màu ghim cho đỡ rối."]], note2: "Vị trí của tôi và Rà soát cần bật GPS và bấm \"Cho phép\" khi điện thoại hỏi."},
+  {icon: "⬇️", title: "Mũi tên xanh trên đầu trang", lead: "Bấm mũi tên xanh ở giữa thanh xanh trên cùng để mở menu:", items: [["🌦️", "Dự báo thời tiết & mưa bão:", "xem 48 giờ và 7 ngày tới, chọn xã của em. Tab Dự báo mưa bão chỉ ra giờ nào cần đề phòng."], ["📰", "Tin tức:", "tìm tin thiên tai từ Báo Quảng Ngãi, Báo Chính phủ."], ["📢", "Thông báo:", "tin khẩn từ admin. Có chấm đỏ nghĩa là có tin mới."]], note2: "Bấm nhanh vào nhiệt độ ở góc phải thanh xanh cũng mở dự báo thời tiết."},
+  {icon: "🚨", title: "Thấy chỗ nguy hiểm mới? Báo cho mọi người", lead: "Bấm nút Báo cáo (bên trái), có 3 cách:", items: [["📝", "Báo cáo nhanh:", "mở biểu mẫu Google Form, ghi chỗ nguy hiểm và mô tả."], ["📞", "Báo cáo đến admin:", "gọi hoặc nhắn Zalo. Cần đăng nhập Gmail mới thấy số."], ["🚨", "Báo cáo khẩn cấp:", "đếm 5 giây rồi hiện nút Gọi 113 và chỉ đường tới nơi an toàn. Chỉ dùng khi thật sự nguy hiểm."]]},
+  {icon: "✅", title: "Ghi nhớ và bắt đầu", items: [["🗺️", "", "Xem bản đồ trước khi ra khỏi nhà vào ngày mưa."], ["🌊", "", "Không lội qua suối, ngầm tràn, đường ngập khi nước chảy xiết."], ["↩️", "", "Sợ trễ học vẫn phải quay đầu, an toàn quan trọng hơn."]], note2: "Thông tin trên bản đồ chỉ mang tính tham khảo, luôn nghe cảnh báo của thầy cô và địa phương.", last: true}
+ ];
+ var idx = 0, body = $("guideBody"), dots = $("guideDots"), back = $("guideBack"), next = $("guideNext"), endBox = $("guideEnd");
+ function render() {
+  var p = PAGES[idx], last = idx === PAGES.length - 1;
+  body.textContent = "";
+  body.appendChild(el("div", "gm-ico", p.icon));
+  body.appendChild(el("h2", null, p.title));
+  if (p.lead) body.appendChild(el("p", null, p.lead));
+  if (p.lead2) body.appendChild(el("p", null, p.lead2));
+  if (p.note) body.appendChild(el("div", "gm-note", p.note));
+  p.items.forEach(function(it) {
+   var row = el("div", "gm-item"), tx = el("span");
+   row.appendChild(el("span", "gi", it[0]));
+   if (it[1]) tx.appendChild(el("b", null, it[1] + (it[2] ? " " : "")));
+   tx.appendChild(document.createTextNode(it[2] || ""));
+   row.appendChild(tx);
+   body.appendChild(row);
+  });
+  if (p.note2) {
+   var n2 = el("div", "gm-note", p.note2);
+   n2.style.marginTop = "8px";
+   body.appendChild(n2);
+  }
+  body.scrollTop = 0;
+  dots.textContent = "";
+  PAGES.forEach(function(_, i) { dots.appendChild(el("i", i === idx ? "on" : "")); });
+  $("guideCount").textContent = "Trang " + (idx + 1) + "/" + PAGES.length;
+  back.hidden = idx === 0;
+  next.hidden = last;
+  endBox.hidden = !last;
  }
- function show() {
-  box.hidden = false;
-  requestAnimationFrame(function() { box.classList.add("open"); });
+ function go(n) {
+  idx = Math.max(0, Math.min(PAGES.length - 1, n));
+  playSfx("tap");
+  render();
+ }
+ function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); closeGuide(); } }
+ function openGuide() {
+  idx = 0;
+  render();
+  modal.hidden = false;
+  requestAnimationFrame(function() { modal.classList.add("open"); });
   playSfx("open");
-  document.addEventListener("keydown", onKey);
+  document.addEventListener("keydown", onKey, true);
+  next.focus({preventScroll: true});
+ }
+ function closeGuide() {
+  document.removeEventListener("keydown", onKey, true);
+  modal.classList.remove("open");
+  setTimeout(function() { modal.hidden = true; }, prefersReducedMotion() ? 0 : 320);
+ }
+ back.addEventListener("click", function() { go(idx - 1); });
+ next.addEventListener("click", function() { go(idx + 1); });
+ $("guideRestart").addEventListener("click", function() { go(0); next.focus({preventScroll: true}); });
+ $("guideClose").addEventListener("click", closeGuide);
+ $("guideDone").addEventListener("click", function() { lsSet(KEY, "1"); closeGuide(); });
+ $("menuGuideBtn").addEventListener("click", function() { closeTopMenu(); openGuide(); });
+ if (!prompt || lsGet(KEY) === "1" || !window.SplashGate) return;
+ function onPKey(e) { if (e.key === "Escape" && modal.hidden) hidePrompt(); }
+ function hidePrompt() {
+  document.removeEventListener("keydown", onPKey);
+  prompt.classList.remove("open");
+  setTimeout(function() { prompt.hidden = true; }, prefersReducedMotion() ? 0 : 320);
+ }
+ function showPrompt() {
+  prompt.hidden = false;
+  requestAnimationFrame(function() { prompt.classList.add("open"); });
+  playSfx("open");
+  document.addEventListener("keydown", onPKey);
   $("guideWatchBtn").focus({preventScroll: true});
  }
- $("guideKnownBtn").addEventListener("click", function() {
-  lsSet(KEY, "1");
-  playSfx("tap");
-  hide();
- });
- $("guideWatchBtn").addEventListener("click", function() {
-  if (safeUrl(GUIDE_VIDEO_URL)) {
-   window.open(GUIDE_VIDEO_URL, "_blank", "noopener,noreferrer");
-   hide();
-  } else toast("Video hướng dẫn sắp có, bạn quay lại xem sau nhé.", 3500, "info");
- });
- window.SplashGate.onClose(function() { setTimeout(show, 350); });
+ $("guideKnownBtn").addEventListener("click", function() { lsSet(KEY, "1"); playSfx("tap"); hidePrompt(); });
+ $("guideWatchBtn").addEventListener("click", function() { hidePrompt(); openGuide(); });
+ window.SplashGate.onClose(function() { setTimeout(showPrompt, 350); });
 })();
 
 if ("serviceWorker" in navigator) {
