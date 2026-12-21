@@ -291,6 +291,11 @@ header .status{font-size:max(12px, .74rem);color:#fecaca;font-weight:600;positio
 .gear-btn:hover{background:#f3f4f6}
 .gear-btn.open{background:#14532d;color:#fff;border-color:#14532d}
 .admin-drawer{background:rgba(255, 255, 255, .97);border:1.5px solid rgba(17, 24, 39, .22);border-radius:12px;padding:10px;box-shadow:0 8px 20px rgba(15, 23, 42, .18);display:flex;flex-direction:column;gap:8px;align-items:flex-end;max-width:260px}
+.visit-stats{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;text-align:left}
+.visit-stats-title{font-size:.8rem;font-weight:800;margin-bottom:7px}
+.visit-stat-row{display:flex;justify-content:space-between;gap:12px;font-size:.78rem;line-height:1.5}
+.visit-stat-value{font-weight:800;font-variant-numeric:tabular-nums}
+.visit-stats-note{margin-top:5px;color:#64748b;font-size:.68rem;line-height:1.35}
 .bottom-left-auth{display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:rgba(255, 255, 255, .92);border:1px solid rgba(17, 24, 39, .18);border-radius:8px;padding:4px 8px;box-shadow:0 2px 6px rgba(15, 23, 42, .12);font-size:max(12px, .74rem);max-width:min(72vw, 320px)}
 .auth-mini-btn{min-height:28px;padding:2px 8px;border-radius:6px;border:1px solid #9ca3af;background:#fff;color:#111827;font:inherit;font-size:max(12px, .74rem);font-weight:600;cursor:pointer}
 .auth-mini-btn:hover{background:#f3f4f6}
@@ -2346,6 +2351,7 @@ var FIREBASE_READY = !Object.keys(firebaseConfig).some(function(k) {
 });
 
 var auth = null, db = null, currentUser = null, isAdmin = false;
+var visitStatsUnsubscribe = null, visitStatsBox = null, visitWebValue = null, visitQrValue = null;
 
 var points = [];
 
@@ -4742,6 +4748,49 @@ function renderAdminSearchList(q) {
  });
 })();
 
+function recordPageVisit() {
+ if (!db) return;
+ var isQrVisit = false;
+ try {
+  var params = new URLSearchParams(window.location.search || "");
+  isQrVisit = String(params.get("source") || "").toLowerCase() === "qr";
+ } catch (e) {}
+ var increment = firebase.firestore.FieldValue.increment;
+ db.collection("thongKe").doc("luotTruyCap").set({
+  tongLuot: increment(1),
+  luotQR: increment(isQrVisit ? 1 : 0)
+ }, {merge: true}).catch(function(err) {
+  console.warn("Không ghi được lượt truy cập:", err && (err.code || err.message));
+ });
+}
+
+function stopVisitStatsListener() {
+ if (visitStatsUnsubscribe) {
+  visitStatsUnsubscribe();
+  visitStatsUnsubscribe = null;
+ }
+}
+
+function subscribeVisitStats() {
+ stopVisitStatsListener();
+ if (!isAdmin || !currentUser || !currentUser.emailVerified || !db || !visitWebValue || !visitQrValue) {
+  if (visitWebValue) visitWebValue.textContent = "—";
+  if (visitQrValue) visitQrValue.textContent = "—";
+  return;
+ }
+ visitStatsUnsubscribe = db.collection("thongKe").doc("luotTruyCap").onSnapshot(function(doc) {
+  var data = doc.exists ? doc.data() : {};
+  var webCount = Number(data.tongLuot);
+  var qrCount = Number(data.luotQR);
+  visitWebValue.textContent = Number.isFinite(webCount) ? webCount.toLocaleString("vi-VN") : "0";
+  visitQrValue.textContent = Number.isFinite(qrCount) ? qrCount.toLocaleString("vi-VN") : "0";
+ }, function(err) {
+  console.warn("Không đọc được thống kê:", err && (err.code || err.message));
+  visitWebValue.textContent = "Không tải được";
+  visitQrValue.textContent = "Không tải được";
+ });
+}
+
 function updateAuthUI() {
  if (!loginBtn) return;
  loginBtn.hidden = !!currentUser;
@@ -4777,6 +4826,20 @@ var RightAdminCtl = L.Control.extend({
   adminGearBtn.innerHTML = ICON_GEAR;
   toolsWrap = el("div", "admin-drawer");
   toolsWrap.hidden = true;
+  visitStatsBox = el("section", "visit-stats");
+  var visitStatsTitle = el("div", "visit-stats-title", "THỐNG KÊ TRUY CẬP");
+  var visitWebRow = el("div", "visit-stat-row");
+  visitWebRow.appendChild(el("span", "", "Tổng lượt truy cập web"));
+  visitWebValue = el("span", "visit-stat-value", "—");
+  visitWebRow.appendChild(visitWebValue);
+  var visitQrRow = el("div", "visit-stat-row");
+  visitQrRow.appendChild(el("span", "", "Lượt truy cập qua QR"));
+  visitQrValue = el("span", "visit-stat-value", "—");
+  visitQrRow.appendChild(visitQrValue);
+  visitStatsBox.appendChild(visitStatsTitle);
+  visitStatsBox.appendChild(visitWebRow);
+  visitStatsBox.appendChild(visitQrRow);
+  visitStatsBox.appendChild(el("div", "visit-stats-note", "Tính theo mỗi lần tải trang; tải lại trang cũng được tính."));
   btnQuick = makeTwoStepBtn("Gim nhanh", ICON_QUICK, function() {
    setPlacing(!placing);
   }, "Gim nhanh");
@@ -4800,6 +4863,7 @@ var RightAdminCtl = L.Control.extend({
    playSfx("tap");
    setAdminDrawer(!adminDrawerOpen);
   });
+  toolsWrap.appendChild(visitStatsBox);
   toolsWrap.appendChild(btnQuick);
   toolsWrap.appendChild(btnCoord);
   toolsWrap.appendChild(btnAdminSearch);
@@ -5699,9 +5763,11 @@ if (!FIREBASE_READY) {
  firebase.initializeApp(firebaseConfig);
  auth = firebase.auth();
  db = firebase.firestore();
+ // Ghi nhận đúng một lần cho mỗi lần tải trang, không phụ thuộc trạng thái đăng nhập.
+ recordPageVisit();
  auth.onAuthStateChanged(function(user) {
   currentUser = user;
-  isAdmin = !!(user && user.email && ADMIN_EMAILS.indexOf(user.email.toLowerCase()) !== -1);
+  isAdmin = !!(user && user.email && user.emailVerified && ADMIN_EMAILS.indexOf(user.email.toLowerCase()) !== -1);
   if (!isAdmin) {
    editing = {};
    addChooserOpen = {};
@@ -5710,6 +5776,7 @@ if (!FIREBASE_READY) {
    setPlacing(false);
   }
   updateAuthUI();
+  subscribeVisitStats();
   chatAuthChanged();
   points.forEach(function(d) {
    refresh(d.id);
